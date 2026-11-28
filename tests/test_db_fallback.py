@@ -63,6 +63,13 @@ out = llm._gemini([{"role": "user", "content": "x"}], [], [], "SECRETKEY", post=
 chk("gemini-404", "GEMINI_MODEL" in out and "SECRETKEY" not in out and "Traceback" not in out and "KEYLEAK" not in out, out)
 class R500(R):
     status_code = 500; text = "oops"
-chk("gemini-500-still-plain", llm._gemini([{"role": "user", "content": "x"}], [], [], "k", post=lambda *a, **k: R500()).startswith("LLM error 500"))
+chk("gemini-500-all-models-busy", llm._gemini([{"role": "user", "content": "x"}], [], [], "k", post=lambda *a, **k: R500()) == llm.BUSY)
+class ROK(R):
+    status_code = 200; text = ""
+    def json(self): return {"candidates": [{"content": {"parts": [{"text": "fallback ok"}]}}]}
+_seen = []
+def _p503_then_ok(url, **k):
+    _seen.append(url); return R500() if llm.GEMINI_MODEL in url else ROK()
+chk("gemini-503-falls-back-to-next-model", llm._gemini([{"role": "user", "content": "x"}], [], [], "k", post=_p503_then_ok) == "fallback ok" and len(_seen) == 3, _seen)
 chk("gemini-default-model", llm.GEMINI_MODEL == "gemini-3.8-flash", llm.GEMINI_MODEL)
 print(f"{n[0]} passed, {n[1]} failed"); sys.exit(1 if n[1] else 0)
