@@ -1,0 +1,1047 @@
+{
+ "actual.prospects": {
+  "value": 180,
+  "unit": "count",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": "all 180 brands in Brands sheet (all received a first touch: outreach, introduction or web inbound)"
+ },
+ "actual.conversations": {
+  "value": 102,
+  "unit": "count",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": "brands with >=1 positive/neutral reply OR web_inbound OR meeting_held (not_interested/wrong_contact replies excluded)"
+ },
+ "actual.proposals": {
+  "value": 46,
+  "unit": "count",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": "opportunities whose history EVER reached proposal_sent"
+ },
+ "actual.signed": {
+  "value": 24,
+  "unit": "count",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": "opportunities whose LATEST version is partner_confirmed (25 reached it, 1 later withdrawn)"
+ },
+ "actual.committed_inr": {
+  "value": 2240000,
+  "unit": "INR",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": "committed, not cash received"
+ },
+ "rate.conv_from_prospects": {
+  "value": 0.567,
+  "unit": "ratio",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "rate.proposal_from_conv": {
+  "value": 0.451,
+  "unit": "ratio",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "rate.signed_from_proposal": {
+  "value": 0.522,
+  "unit": "ratio",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "rate.signed_from_prospects": {
+  "value": 0.133,
+  "unit": "ratio",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "deal.median_inr": {
+  "value": 92500.0,
+  "unit": "INR",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "deal.mean_inr": {
+  "value": 93333.0,
+  "unit": "INR",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "deal.max_inr": {
+  "value": 200000,
+  "unit": "INR",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "deal.min_inr": {
+  "value": 35000,
+  "unit": "INR",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "cycle.touch_to_conversation_days": {
+  "value": 1.0,
+  "unit": "days",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": "median"
+ },
+ "cycle.conversation_to_proposal_days": {
+  "value": 11.1,
+  "unit": "days",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": "median"
+ },
+ "cycle.proposal_to_signed_days": {
+  "value": 5.0,
+  "unit": "days",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": "median"
+ },
+ "cycle.first_touch_to_signed_days": {
+  "value": 16.1,
+  "unit": "days",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": "median"
+ },
+ "data.cash_fields_available": {
+  "value": false,
+  "unit": "bool",
+  "tag": "S",
+  "source": "data/SCHEMA.md",
+  "note": "no payment/receipt data in dataset"
+ },
+ "channel.email.opportunities": {
+  "value": 21,
+  "unit": "count",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "channel.email.signed": {
+  "value": 0,
+  "unit": "count",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "channel.introduction.opportunities": {
+  "value": 18,
+  "unit": "count",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "channel.introduction.signed": {
+  "value": 17,
+  "unit": "count",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "channel.linkedin.opportunities": {
+  "value": 12,
+  "unit": "count",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "channel.linkedin.signed": {
+  "value": 0,
+  "unit": "count",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "channel.web_inbound.opportunities": {
+  "value": 7,
+  "unit": "count",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "channel.web_inbound.signed": {
+  "value": 7,
+  "unit": "count",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "channel.cold_email_linkedin.opportunities": {
+  "value": 33,
+  "unit": "count",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "channel.cold_email_linkedin.signed": {
+  "value": 0,
+  "unit": "count",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "category.fnb.conv_from_prospects": {
+  "value": 0.757,
+  "unit": "ratio",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "category.fnb.signed": {
+  "value": 6,
+  "unit": "count",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "category.fnb.proposals": {
+  "value": 6,
+  "unit": "count",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "category.fnb.deal_median_inr": {
+  "value": 97500.0,
+  "unit": "INR",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": ""
+ },
+ "target.floor_inr": {
+  "value": 2240000,
+  "unit": "INR",
+  "tag": "S",
+  "source": "work/analyst/funnel_facts.json (sponsor_dataset.xlsx, CampusFest 2025, fictional)",
+  "note": "2025 committed baseline; a floor, not a cap"
+ },
+ "target.stretch_inr": {
+  "value": 2800000,
+  "unit": "INR",
+  "tag": "A",
+  "source": "master prompt chief-1912",
+  "note": "+25% over floor; set by owner"
+ },
+ "timeline.window_days": {
+  "value": 16,
+  "unit": "days",
+  "tag": "A",
+  "source": "master prompt chief-1912",
+  "note": "sales window"
+ },
+ "base.prospects": {
+  "value": 189,
+  "unit": "count",
+  "tag": "S",
+  "source": "model.py back-solve at 2025 rates [S] and median deal [S]",
+  "note": "base = 2025 rates unchanged"
+ },
+ "base.conversations": {
+  "value": 107,
+  "unit": "count",
+  "tag": "S",
+  "source": "model.py back-solve at 2025 rates [S] and median deal [S]",
+  "note": "base = 2025 rates unchanged"
+ },
+ "base.proposals": {
+  "value": 48,
+  "unit": "count",
+  "tag": "S",
+  "source": "model.py back-solve at 2025 rates [S] and median deal [S]",
+  "note": "base = 2025 rates unchanged"
+ },
+ "base.signed": {
+  "value": 25,
+  "unit": "count",
+  "tag": "S",
+  "source": "model.py back-solve at 2025 rates [S] and median deal [S]",
+  "note": "base = 2025 rates unchanged"
+ },
+ "base.committed_inr": {
+  "value": 2312500.0,
+  "unit": "INR",
+  "tag": "S",
+  "source": "model.py back-solve at 2025 rates [S] and median deal [S]",
+  "note": "base = 2025 rates unchanged"
+ },
+ "stretch.prospects": {
+  "value": 237,
+  "unit": "count",
+  "tag": "A",
+  "source": "model.py back-solve at 2025 rates [S] and median deal [S]",
+  "note": "stretch target [A], same 2025 rates"
+ },
+ "stretch.conversations": {
+  "value": 134,
+  "unit": "count",
+  "tag": "A",
+  "source": "model.py back-solve at 2025 rates [S] and median deal [S]",
+  "note": "stretch target [A], same 2025 rates"
+ },
+ "stretch.proposals": {
+  "value": 60,
+  "unit": "count",
+  "tag": "A",
+  "source": "model.py back-solve at 2025 rates [S] and median deal [S]",
+  "note": "stretch target [A], same 2025 rates"
+ },
+ "stretch.signed": {
+  "value": 31,
+  "unit": "count",
+  "tag": "A",
+  "source": "model.py back-solve at 2025 rates [S] and median deal [S]",
+  "note": "stretch target [A], same 2025 rates"
+ },
+ "stretch.committed_inr": {
+  "value": 2867500.0,
+  "unit": "INR",
+  "tag": "A",
+  "source": "model.py back-solve at 2025 rates [S] and median deal [S]",
+  "note": "stretch target [A], same 2025 rates"
+ },
+ "stretch.extra_signed_vs_base": {
+  "value": 6,
+  "unit": "count",
+  "tag": "A",
+  "source": "model.py",
+  "note": ""
+ },
+ "survey.n": {
+  "value": 2,
+  "unit": "respondents",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "anecdotal; report range, not significance"
+ },
+ "survey.reply_rate.min": {
+  "value": 0.2,
+  "unit": "ratio",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q8 replies per 10 pitched"
+ },
+ "survey.reply_rate.max": {
+  "value": 0.3,
+  "unit": "ratio",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q8 replies per 10 pitched"
+ },
+ "survey.reply_rate.median": {
+  "value": 0.25,
+  "unit": "ratio",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q8 replies per 10 pitched"
+ },
+ "survey.proposal_to_signed.min": {
+  "value": 0.275,
+  "unit": "ratio",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q12/Q11"
+ },
+ "survey.proposal_to_signed.max": {
+  "value": 0.3,
+  "unit": "ratio",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q12/Q11"
+ },
+ "survey.proposal_to_signed.median": {
+  "value": 0.2875,
+  "unit": "ratio",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q12/Q11"
+ },
+ "survey.deal_typical_inr.min": {
+  "value": 50000.0,
+  "unit": "INR",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q13"
+ },
+ "survey.deal_typical_inr.max": {
+  "value": 85000.0,
+  "unit": "INR",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q13"
+ },
+ "survey.deal_typical_inr.median": {
+  "value": 67500.0,
+  "unit": "INR",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q13"
+ },
+ "survey.deal_biggest_inr.min": {
+  "value": 300000.0,
+  "unit": "INR",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q14"
+ },
+ "survey.deal_biggest_inr.max": {
+  "value": 600000.0,
+  "unit": "INR",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q14"
+ },
+ "survey.deal_biggest_inr.median": {
+  "value": 450000.0,
+  "unit": "INR",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q14"
+ },
+ "survey.cash_share.min": {
+  "value": 0.75,
+  "unit": "ratio",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q15"
+ },
+ "survey.cash_share.max": {
+  "value": 0.8,
+  "unit": "ratio",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q15"
+ },
+ "survey.cash_share.median": {
+  "value": 0.775,
+  "unit": "ratio",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q15"
+ },
+ "survey.days_pitch_to_signed.min": {
+  "value": 20.0,
+  "unit": "days",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q17"
+ },
+ "survey.days_pitch_to_signed.max": {
+  "value": 21.0,
+  "unit": "days",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q17"
+ },
+ "survey.days_pitch_to_signed.median": {
+  "value": 20.5,
+  "unit": "days",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q17"
+ },
+ "survey.received_before_fest.min": {
+  "value": 0.5,
+  "unit": "ratio",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q20"
+ },
+ "survey.received_before_fest.max": {
+  "value": 0.7,
+  "unit": "ratio",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q20"
+ },
+ "survey.received_before_fest.median": {
+  "value": 0.6,
+  "unit": "ratio",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q20"
+ },
+ "survey.advance_asked.min": {
+  "value": 0.25,
+  "unit": "ratio",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q21"
+ },
+ "survey.advance_asked.max": {
+  "value": 0.5,
+  "unit": "ratio",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q21"
+ },
+ "survey.advance_asked.median": {
+  "value": 0.375,
+  "unit": "ratio",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q21"
+ },
+ "survey.days_signed_to_cash.min": {
+  "value": 30.0,
+  "unit": "days",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q22"
+ },
+ "survey.days_signed_to_cash.max": {
+  "value": 40.0,
+  "unit": "days",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q22"
+ },
+ "survey.days_signed_to_cash.median": {
+  "value": 35.0,
+  "unit": "days",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q22"
+ },
+ "survey.never_paid.min": {
+  "value": 0.05,
+  "unit": "ratio",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q23"
+ },
+ "survey.never_paid.max": {
+  "value": 0.1,
+  "unit": "ratio",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q23"
+ },
+ "survey.never_paid.median": {
+  "value": 0.075,
+  "unit": "ratio",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q23"
+ },
+ "survey.team_size.min": {
+  "value": 8.0,
+  "unit": "people",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q4"
+ },
+ "survey.team_size.max": {
+  "value": 8.0,
+  "unit": "people",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q4"
+ },
+ "survey.team_size.median": {
+  "value": 8.0,
+  "unit": "people",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q4"
+ },
+ "survey.most_demanded_asset": {
+  "value": [
+   "stalls"
+  ],
+  "unit": "text",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q19, both respondents"
+ },
+ "survey.top_rejection_reason": {
+  "value": [
+   "budget"
+  ],
+  "unit": "text",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q18"
+ },
+ "survey.best_closer": {
+  "value": [
+   "seniors"
+  ],
+  "unit": "text",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q10"
+ },
+ "survey.best_lead_source": {
+  "value": [
+   "alumni",
+   "past sponsors"
+  ],
+  "unit": "text",
+  "tag": "SRC",
+  "source": "inputs/questionnaire_answers.csv (n=2, COEP Pune)",
+  "note": "Q6 R1, R2"
+ },
+ "survey_gap.prospects": {
+  "value": 466,
+  "unit": "count",
+  "tag": "A",
+  "source": "model.py: survey median deal + prop->signed [SRC], 2025 upstream rates [S]",
+  "note": "flag, do not hide"
+ },
+ "survey_gap.conversations": {
+  "value": 264,
+  "unit": "count",
+  "tag": "A",
+  "source": "model.py: survey median deal + prop->signed [SRC], 2025 upstream rates [S]",
+  "note": "flag, do not hide"
+ },
+ "survey_gap.proposals": {
+  "value": 119,
+  "unit": "count",
+  "tag": "A",
+  "source": "model.py: survey median deal + prop->signed [SRC], 2025 upstream rates [S]",
+  "note": "flag, do not hide"
+ },
+ "survey_gap.signed": {
+  "value": 34,
+  "unit": "count",
+  "tag": "A",
+  "source": "model.py: survey median deal + prop->signed [SRC], 2025 upstream rates [S]",
+  "note": "flag, do not hide"
+ },
+ "survey_gap.committed_inr": {
+  "value": 2295000.0,
+  "unit": "INR",
+  "tag": "A",
+  "source": "model.py: survey median deal + prop->signed [SRC], 2025 upstream rates [S]",
+  "note": "flag, do not hide"
+ },
+ "survey_gap.volume_multiple_vs_2025": {
+  "value": 2.59,
+  "unit": "x",
+  "tag": "A",
+  "source": "model.py",
+  "note": ""
+ },
+ "cash_in_window.floor.low_inr": {
+  "value": 560000,
+  "unit": "INR",
+  "tag": "A",
+  "source": "model.py: floor [S] x advance asked [SRC]",
+  "note": "advance 25.0%; assumes advance paid at signing"
+ },
+ "cash_in_window.stretch.low_inr": {
+  "value": 700000,
+  "unit": "INR",
+  "tag": "A",
+  "source": "model.py: stretch [A] x advance [SRC]",
+  "note": ""
+ },
+ "cash_in_window.floor.median_inr": {
+  "value": 840000,
+  "unit": "INR",
+  "tag": "A",
+  "source": "model.py: floor [S] x advance asked [SRC]",
+  "note": "advance 37.5%; assumes advance paid at signing"
+ },
+ "cash_in_window.stretch.median_inr": {
+  "value": 1050000,
+  "unit": "INR",
+  "tag": "A",
+  "source": "model.py: stretch [A] x advance [SRC]",
+  "note": ""
+ },
+ "cash_in_window.floor.high_inr": {
+  "value": 1120000,
+  "unit": "INR",
+  "tag": "A",
+  "source": "model.py: floor [S] x advance asked [SRC]",
+  "note": "advance 50.0%; assumes advance paid at signing"
+ },
+ "cash_in_window.stretch.high_inr": {
+  "value": 1400000,
+  "unit": "INR",
+  "tag": "A",
+  "source": "model.py: stretch [A] x advance [SRC]",
+  "note": ""
+ },
+ "cash_in_window.advance_needed_for_full_floor": {
+  "value": 1.0,
+  "unit": "ratio",
+  "tag": "A",
+  "source": "model.py",
+  "note": "full cash in window needs 100% advance"
+ },
+ "cash_eventual.floor.best_inr": {
+  "value": 2128000,
+  "unit": "INR",
+  "tag": "A",
+  "source": "model.py: floor [S] x (1 - never paid [SRC])",
+  "note": "arrives 30-40 days after signing [SRC]"
+ },
+ "cash_eventual.floor.worst_inr": {
+  "value": 2016000,
+  "unit": "INR",
+  "tag": "A",
+  "source": "model.py: floor [S] x (1 - never paid [SRC])",
+  "note": "arrives 30-40 days after signing [SRC]"
+ },
+ "risk.median_cycle_exceeds_window": {
+  "value": true,
+  "unit": "bool",
+  "tag": "A",
+  "source": "model.py",
+  "note": "median cycle 16.1 d vs 16 d window: all prospects must be touched in the first days"
+ },
+ "bets": {
+  "value": [
+   {
+    "rank": 1,
+    "name": "Hiring drives for SaaS, AI and fintech startups in flex and new offices (Kharadi, Baner, Hinjewadi, Wakad)",
+    "budget_timeline": "Low cost; 8 days to pitch inside the 16-day window",
+    "kpi_test": "5 intro meetings -> 3 proposals by day 10; scale if proposal->signed >= 50%"
+   },
+   {
+    "rank": 2,
+    "name": "Consumer and F&B startups wanting student reach",
+    "budget_timeline": "Medium; stall packages",
+    "kpi_test": "3 F&B pitches; median deal >= Rs 90k (2025 F&B median Rs 97.5k [S])"
+   },
+   {
+    "rank": 3,
+    "name": "Warm introductions from past sponsors and alumni",
+    "budget_timeline": "Low; owner time",
+    "kpi_test": "8 intros by day 6; reply rate >= 30%"
+   },
+   {
+    "rank": 4,
+    "name": "Web inbound packages",
+    "budget_timeline": "Low; landing page",
+    "kpi_test": "20 visits -> 3 enquiries"
+   },
+   {
+    "rank": 5,
+    "name": "REJECT: cold email and LinkedIn blasts",
+    "budget_timeline": "Would absorb budget",
+    "kpi_test": "Stop after 2 weeks (14 days) if no signed deal"
+   }
+  ],
+  "unit": "list",
+  "tag": "A",
+  "source": "deck slide 2 / master prompt",
+  "note": "evidence per bet tagged on slide 2"
+ },
+ "bet1.test_intro_meetings": {
+  "value": 5,
+  "unit": "count",
+  "tag": "A",
+  "source": "deck slide 2",
+  "note": ""
+ },
+ "bet1.test_proposals": {
+  "value": 3,
+  "unit": "count",
+  "tag": "A",
+  "source": "deck slide 2",
+  "note": ""
+ },
+ "bet1.test_day": {
+  "value": 10,
+  "unit": "day",
+  "tag": "A",
+  "source": "deck slide 2",
+  "note": ""
+ },
+ "bet1.pitch_days": {
+  "value": 8,
+  "unit": "days",
+  "tag": "A",
+  "source": "deck slide 2",
+  "note": ""
+ },
+ "bet2.test_pitches": {
+  "value": 3,
+  "unit": "count",
+  "tag": "A",
+  "source": "deck slide 2",
+  "note": ""
+ },
+ "bet2.min_median_deal_inr": {
+  "value": 90000,
+  "unit": "INR",
+  "tag": "A",
+  "source": "deck slide 2",
+  "note": ""
+ },
+ "bet3.test_intros": {
+  "value": 8,
+  "unit": "count",
+  "tag": "A",
+  "source": "deck slide 2",
+  "note": ""
+ },
+ "bet3.test_day": {
+  "value": 6,
+  "unit": "day",
+  "tag": "A",
+  "source": "deck slide 2",
+  "note": ""
+ },
+ "bet4.test_visits": {
+  "value": 20,
+  "unit": "count",
+  "tag": "A",
+  "source": "deck slide 2",
+  "note": ""
+ },
+ "bet4.test_enquiries": {
+  "value": 3,
+  "unit": "count",
+  "tag": "A",
+  "source": "deck slide 2",
+  "note": ""
+ },
+ "bet5.stop_after_days": {
+  "value": 14,
+  "unit": "days",
+  "tag": "A",
+  "source": "deck slide 2",
+  "note": ""
+ },
+ "signals": {
+  "value": [
+   {
+    "id": 1,
+    "name": "Reply rate",
+    "metric": "replies / brands pitched, by day 5",
+    "unit": "ratio",
+    "direction": "higher_better",
+    "green": ">= 0.30",
+    "amber": "0.20 <= x < 0.30",
+    "red": "< 0.20",
+    "anchor": "SRC 20-30%",
+    "action_red": "Drop the channel; move to introductions"
+   },
+   {
+    "id": 2,
+    "name": "Proposal->signed",
+    "metric": "signed / proposals",
+    "unit": "ratio",
+    "direction": "higher_better",
+    "green": ">= 0.50",
+    "amber": "0.30 <= x < 0.50",
+    "red": "< 0.30",
+    "anchor": "S 52.2%; SRC 27.5-30%",
+    "action_red": "Reprice packages; tighten pitch"
+   },
+   {
+    "id": 3,
+    "name": "Cycle time",
+    "metric": "median days first pitch -> signed",
+    "unit": "days",
+    "direction": "lower_better",
+    "green": "<= 16",
+    "amber": "16 < x < 21",
+    "red": ">= 21",
+    "anchor": "S 16.1; SRC max 21",
+    "action_red": "Pull the sales window forward; escalate to seniors"
+   },
+   {
+    "id": 4,
+    "name": "Advance at signing",
+    "metric": "advance / deal value",
+    "unit": "ratio",
+    "direction": "higher_better",
+    "green": ">= 0.50",
+    "amber": "0.25 <= x < 0.50",
+    "red": "< 0.25",
+    "anchor": "SRC 25-50%",
+    "action_red": "No signing without advance; cash before banners"
+   },
+   {
+    "id": 5,
+    "name": "Cash and non-payment",
+    "metric": "median days signed -> cash; % signed never paid",
+    "unit": "days / ratio",
+    "direction": "lower_better",
+    "green": "days <= 30 and never_paid <= 0.05",
+    "amber": "otherwise (30 < days < 40 or 0.05 < never_paid <= 0.10)",
+    "red": "days >= 40 or never_paid > 0.10",
+    "anchor": "SRC 30-40 days, 5-10%",
+    "action_red": "Hold deliverables until advance lands"
+   }
+  ],
+  "unit": "list",
+  "tag": "A",
+  "source": "master prompt chief-1912 / deck slide 3",
+  "note": "thresholds [A] except anchors; amber/red opens a task with owner + date"
+ },
+ "threshold.s1.green_min": {
+  "value": 0.3,
+  "unit": "ratio",
+  "tag": "A",
+  "source": "master prompt chief-1912 / deck slide 3",
+  "note": ""
+ },
+ "threshold.s1.red_below": {
+  "value": 0.2,
+  "unit": "ratio",
+  "tag": "A",
+  "source": "master prompt chief-1912 / deck slide 3",
+  "note": ""
+ },
+ "threshold.s2.green_min": {
+  "value": 0.5,
+  "unit": "ratio",
+  "tag": "A",
+  "source": "master prompt chief-1912 / deck slide 3",
+  "note": ""
+ },
+ "threshold.s2.red_below": {
+  "value": 0.3,
+  "unit": "ratio",
+  "tag": "A",
+  "source": "master prompt chief-1912 / deck slide 3",
+  "note": ""
+ },
+ "threshold.s3.green_max_days": {
+  "value": 16,
+  "unit": "day",
+  "tag": "A",
+  "source": "master prompt chief-1912 / deck slide 3",
+  "note": ""
+ },
+ "threshold.s3.red_min_days": {
+  "value": 21,
+  "unit": "day",
+  "tag": "A",
+  "source": "master prompt chief-1912 / deck slide 3",
+  "note": ""
+ },
+ "threshold.s4.green_min": {
+  "value": 0.5,
+  "unit": "ratio",
+  "tag": "A",
+  "source": "master prompt chief-1912 / deck slide 3",
+  "note": ""
+ },
+ "threshold.s4.red_below": {
+  "value": 0.25,
+  "unit": "ratio",
+  "tag": "A",
+  "source": "master prompt chief-1912 / deck slide 3",
+  "note": ""
+ },
+ "threshold.s5.green_max_days": {
+  "value": 30,
+  "unit": "day",
+  "tag": "A",
+  "source": "master prompt chief-1912 / deck slide 3",
+  "note": ""
+ },
+ "threshold.s5.red_min_days": {
+  "value": 40,
+  "unit": "day",
+  "tag": "A",
+  "source": "master prompt chief-1912 / deck slide 3",
+  "note": ""
+ },
+ "threshold.s5.green_max_never_paid": {
+  "value": 0.05,
+  "unit": "ratio",
+  "tag": "A",
+  "source": "master prompt chief-1912 / deck slide 3",
+  "note": ""
+ },
+ "threshold.s5.red_above_never_paid": {
+  "value": 0.1,
+  "unit": "ratio",
+  "tag": "A",
+  "source": "master prompt chief-1912 / deck slide 3",
+  "note": ""
+ },
+ "threshold.s1.check_day": {
+  "value": 5,
+  "unit": "day",
+  "tag": "A",
+  "source": "master prompt chief-1912 / deck slide 3",
+  "note": ""
+ },
+ "timeline.milestones": {
+  "value": [
+   {
+    "day": "0-2",
+    "milestone": "Load and first-touch all 189 base prospects (introductions + web inbound first)"
+   },
+   {
+    "day": 0,
+    "milestone": "Latest day to open a conversation that can still sign by day 16 at median pace (11.1 d to proposal + 5 d to sign): day 0. Later conversations must move faster than the 2025 median"
+   },
+   {
+    "day": 5,
+    "milestone": "Signal 1 check: reply rate by channel; drop red channels"
+   },
+   {
+    "day": 6,
+    "milestone": "Bet 3 test: 8 warm intros received"
+   },
+   {
+    "day": 7,
+    "milestone": "Weekly signal review #1"
+   },
+   {
+    "day": 8,
+    "milestone": "Bet 1: pitching window closes"
+   },
+   {
+    "day": 10,
+    "milestone": "Bet 1 test: 3 proposals from 5 intro meetings"
+   },
+   {
+    "day": 11,
+    "milestone": "Latest proposal day: proposals must be out to sign by day 16 (median 5 d proposal->signed)"
+   },
+   {
+    "day": 14,
+    "milestone": "Weekly signal review #2; Bet 5 stop check"
+   },
+   {
+    "day": 16,
+    "milestone": "Close: 25 signed (base) / 31 (stretch); advances invoiced; balance due in 30-40 days [SRC]"
+   }
+  ],
+  "unit": "list",
+  "tag": "A",
+  "source": "model.py from median stage days [S]",
+  "note": ""
+ },
+ "timeline.latest_proposal_day": {
+  "value": 11,
+  "unit": "day",
+  "tag": "A",
+  "source": "model.py",
+  "note": ""
+ },
+ "timeline.latest_conversation_day": {
+  "value": 0,
+  "unit": "day",
+  "tag": "A",
+  "source": "model.py",
+  "note": ""
+ }
+}

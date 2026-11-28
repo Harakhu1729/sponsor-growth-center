@@ -1,0 +1,316 @@
+{
+  "_note": "FICTIONAL data (CampusFest 2025). Cash-collected stage NOT in dataset: confirmed_value_inr is a reported amount, not bank receipt.",
+  "stage_mapping": {
+    "prospects": "all 180 brands in Brands sheet (all received a first touch: outreach, introduction or web inbound)",
+    "conversations": "brands with >=1 positive/neutral reply OR web_inbound OR meeting_held (not_interested/wrong_contact replies excluded)",
+    "proposals": "opportunities whose history EVER reached proposal_sent",
+    "signed": "opportunities whose LATEST version is partner_confirmed (25 reached it, 1 later withdrawn)",
+    "cash_collected": "NOT AVAILABLE: no payment/receipt field. Use confirmed_value_inr (committed) only"
+  },
+  "overall": {
+    "prospects": 180,
+    "conversations": 102,
+    "proposals": 46,
+    "signed": 24,
+    "conv_from_prospects": 0.567,
+    "proposal_from_conv": 0.451,
+    "signed_from_proposal": 0.522,
+    "signed_from_prospects": 0.133,
+    "confirmed_value_inr": 2240000,
+    "brands_touched": 180,
+    "signed_ever_incl_withdrawn": 25,
+    "opportunity_brands": 57,
+    "opportunities": 58,
+    "opps_whose_brand_had_conversation": 52
+  },
+  "median_days": {
+    "touch_to_conversation": 1.0416666666666667,
+    "conversation_to_proposal": 11.083333333333334,
+    "proposal_to_signed": 5.0,
+    "first_touch_to_signed": 16.083333333333332,
+    "opp_created_to_signed": 10.125,
+    "signed_to_cash": "NOT AVAILABLE (no payment dates)"
+  },
+  "deal_size_confirmed_inr": {
+    "n": 24,
+    "median": 92500.0,
+    "mean": 93333.0,
+    "max": 200000,
+    "min": 35000,
+    "total": 2240000
+  },
+  "proposed_value_inr_all_opps": {
+    "median": 80000.0,
+    "mean": 78276.0,
+    "max": 200000,
+    "total": 4540000
+  },
+  "committed_vs_collected": {
+    "committed_inr": 2240000,
+    "collected_inr": "NOT AVAILABLE",
+    "collection_rate": "NOT AVAILABLE",
+    "confirmed_before_fest_share": 1.0,
+    "last_confirm_date": "2025-04-02"
+  },
+  "support_type": {
+    "cash": {
+      "opps": 54,
+      "signed": 20,
+      "confirmed_inr": 2000000
+    },
+    "in_kind": {
+      "opps": 4,
+      "signed": 4,
+      "confirmed_inr": 240000
+    }
+  },
+  "signed_never_paid": "NOT AVAILABLE (no payment data)",
+  "by_category": {
+    "Consumer products": {
+      "prospects": 36,
+      "conversations": 22,
+      "proposals": 12,
+      "signed": 5,
+      "conv_from_prospects": 0.611,
+      "proposal_from_conv": 0.545,
+      "signed_from_proposal": 0.417,
+      "signed_from_prospects": 0.139,
+      "confirmed_value_inr": 450000,
+      "deal_median": 90000.0,
+      "deal_mean": 90000.0,
+      "deal_max": 125000
+    },
+    "Education": {
+      "prospects": 35,
+      "conversations": 19,
+      "proposals": 11,
+      "signed": 3,
+      "conv_from_prospects": 0.543,
+      "proposal_from_conv": 0.579,
+      "signed_from_proposal": 0.273,
+      "signed_from_prospects": 0.086,
+      "confirmed_value_inr": 265000,
+      "deal_median": 90000.0,
+      "deal_mean": 88333.0,
+      "deal_max": 110000
+    },
+    "Food and beverage": {
+      "prospects": 37,
+      "conversations": 28,
+      "proposals": 6,
+      "signed": 6,
+      "conv_from_prospects": 0.757,
+      "proposal_from_conv": 0.214,
+      "signed_from_proposal": 1.0,
+      "signed_from_prospects": 0.162,
+      "confirmed_value_inr": 550000,
+      "deal_median": 97500.0,
+      "deal_mean": 91667.0,
+      "deal_max": 125000
+    },
+    "Media": {
+      "prospects": 35,
+      "conversations": 19,
+      "proposals": 10,
+      "signed": 4,
+      "conv_from_prospects": 0.543,
+      "proposal_from_conv": 0.526,
+      "signed_from_proposal": 0.4,
+      "signed_from_prospects": 0.114,
+      "confirmed_value_inr": 285000,
+      "deal_median": 77500.0,
+      "deal_mean": 71250.0,
+      "deal_max": 95000
+    },
+    "Mobility": {
+      "prospects": 36,
+      "conversations": 13,
+      "proposals": 5,
+      "signed": 5,
+      "conv_from_prospects": 0.361,
+      "proposal_from_conv": 0.385,
+      "signed_from_proposal": 1.0,
+      "signed_from_prospects": 0.139,
+      "confirmed_value_inr": 490000,
+      "deal_median": 105000.0,
+      "deal_mean": 98000.0,
+      "deal_max": 150000
+    },
+    "Personal care": {
+      "prospects": 1,
+      "conversations": 1,
+      "proposals": 2,
+      "signed": 1,
+      "conv_from_prospects": 1.0,
+      "proposal_from_conv": 2.0,
+      "signed_from_proposal": 0.5,
+      "signed_from_prospects": 1.0,
+      "confirmed_value_inr": 200000,
+      "deal_median": 200000.0,
+      "deal_mean": 200000.0,
+      "deal_max": 200000
+    }
+  },
+  "by_channel": {
+    "email": {
+      "prospects": 109,
+      "conversations": 37,
+      "proposals": 13,
+      "signed": 0,
+      "conv_from_prospects": 0.339,
+      "proposal_from_conv": 0.351,
+      "signed_from_proposal": 0.0,
+      "signed_from_prospects": 0.0,
+      "confirmed_value_inr": 0,
+      "opportunities": 21
+    },
+    "introduction": {
+      "prospects": 27,
+      "conversations": 27,
+      "proposals": 18,
+      "signed": 17,
+      "conv_from_prospects": 1.0,
+      "proposal_from_conv": 0.667,
+      "signed_from_proposal": 0.944,
+      "signed_from_prospects": 0.63,
+      "confirmed_value_inr": 1570000,
+      "opportunities": 18
+    },
+    "linkedin": {
+      "prospects": 27,
+      "conversations": 21,
+      "proposals": 8,
+      "signed": 0,
+      "conv_from_prospects": 0.778,
+      "proposal_from_conv": 0.381,
+      "signed_from_proposal": 0.0,
+      "signed_from_prospects": 0.0,
+      "confirmed_value_inr": 0,
+      "opportunities": 12
+    },
+    "web_inbound": {
+      "prospects": 17,
+      "conversations": 17,
+      "proposals": 7,
+      "signed": 7,
+      "conv_from_prospects": 1.0,
+      "proposal_from_conv": 0.412,
+      "signed_from_proposal": 1.0,
+      "signed_from_prospects": 0.412,
+      "confirmed_value_inr": 670000,
+      "opportunities": 7
+    }
+  },
+  "by_campaign": {
+    "Brand Discovery Email": {
+      "channel": "email",
+      "outreach_sent": 224,
+      "brands_reached": 91,
+      "pos_neutral_reply_brands": 27,
+      "meetings_held": 7,
+      "opportunities": 11,
+      "signed": 0,
+      "confirmed_inr": 0
+    },
+    "Warm Partner Introductions": {
+      "channel": "introduction",
+      "outreach_sent": 0,
+      "brands_reached": 0,
+      "pos_neutral_reply_brands": 8,
+      "meetings_held": 8,
+      "opportunities": 9,
+      "signed": 8,
+      "confirmed_inr": 785000
+    },
+    "Brand Leader LinkedIn": {
+      "channel": "linkedin",
+      "outreach_sent": 54,
+      "brands_reached": 37,
+      "pos_neutral_reply_brands": 30,
+      "meetings_held": 10,
+      "opportunities": 12,
+      "signed": 0,
+      "confirmed_inr": 0
+    },
+    "Partner Interest Form": {
+      "channel": "web_inbound",
+      "outreach_sent": 0,
+      "brands_reached": 0,
+      "pos_neutral_reply_brands": 17,
+      "meetings_held": 13,
+      "opportunities": 7,
+      "signed": 7,
+      "confirmed_inr": 670000
+    },
+    "Creator Network Referrals": {
+      "channel": "introduction",
+      "outreach_sent": 0,
+      "brands_reached": 0,
+      "pos_neutral_reply_brands": 19,
+      "meetings_held": 15,
+      "opportunities": 9,
+      "signed": 9,
+      "confirmed_inr": 785000
+    },
+    "Past Conversation Revival": {
+      "channel": "email",
+      "outreach_sent": 44,
+      "brands_reached": 20,
+      "pos_neutral_reply_brands": 10,
+      "meetings_held": 7,
+      "opportunities": 10,
+      "signed": 0,
+      "confirmed_inr": 0
+    }
+  },
+  "interaction_counts": {
+    "outreach_sent": 322,
+    "delivered": 322,
+    "replied": 131,
+    "meeting_held": 60,
+    "meeting_booked": 60,
+    "introduction_received": 30,
+    "web_inbound": 18,
+    "opt_out": 7
+  },
+  "reply_outcomes": {
+    "positive": 79,
+    "neutral": 44,
+    "not_interested": 7,
+    "wrong_contact": 1
+  },
+  "qualification_latest": {
+    "dormant": 63,
+    "qualified": 60,
+    "engaged": 28,
+    "unqualified": 21,
+    "unreviewed": 8
+  },
+  "top5_categories_by_confirmed_inr": {
+    "Food and beverage": 550000,
+    "Mobility": 490000,
+    "Consumer products": 450000,
+    "Media": 285000,
+    "Education": 265000
+  },
+  "targets": [
+    {
+      "effective_at": "2025-01-15 09:00:00",
+      "qualified_brands_goal": 40,
+      "confirmed_partnerships_goal": 20,
+      "target_version": "Sponsor launch plan"
+    },
+    {
+      "effective_at": "2025-03-15 09:00:00",
+      "qualified_brands_goal": 55,
+      "confirmed_partnerships_goal": 28,
+      "target_version": "Sponsor revised plan"
+    }
+  ],
+  "activations": 3,
+  "dq": [
+    "interactions: 953 rows -> 950 after dropping identical import retries on `interaction_id` (3 exact dupes, 0 same-id conflicts)",
+    "brand_qualification: 434 rows -> 433 after dropping identical import retries on `history_id` (1 exact dupes, 0 same-id conflicts)",
+    "opportunity_history: 230 rows -> 228 after dropping identical import retries on `history_id` (2 exact dupes, 0 same-id conflicts)"
+  ]
+}

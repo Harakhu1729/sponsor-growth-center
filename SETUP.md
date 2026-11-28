@@ -1,0 +1,36 @@
+# Sponsor Growth Center: setup
+
+Streamlit app (dashboard, campaigns/tasks/deals manager, AI analyst). Data is the FICTIONAL CampusFest 2025 sponsor dataset.
+
+## Run locally (no accounts needed)
+```
+cd app
+/opt/anaconda3/bin/python3 -m pip install -r requirements.txt   # or any python >=3.10
+streamlit run Home.py
+```
+First run creates `app/local.db` (SQLite) from `app/data/sponsor_seed.db`. `data/sponsor.db` is never modified. Reset any time with the sidebar button, or `python seed.py --force`.
+Tests: `python tests/test_flow.py` (edit a deal, KPIs and chatbot SQL change, persistence, reset, read-only guard).
+
+## Environment variables (env or Streamlit secrets; never commit)
+| name | purpose |
+|---|---|
+| `DATABASE_URL` | Supabase Postgres URI (use the pooler URI, `postgresql://...`). Unset = local SQLite |
+| `ANTHROPIC_API_KEY` | chatbot, model `claude-sonnet-5-5` (override `ANTHROPIC_MODEL`) |
+| `GEMINI_API_KEY` | free fallback (Google AI Studio), model `gemini-2.0-flash` (override `GEMINI_MODEL`) |
+Anthropic wins if both are set. With neither, the chat page shows a "no key" message; the rest works.
+
+## Targets and thresholds
+`app/config.py` reads `app/data/numbers.json` (copy of `work/strategist/numbers.json`). Keys used: `floor_inr`, `stretch_inr` ({value, tag}) and an optional `signals` list of {key,label,direction,green,red,fmt,tag}. Keys available: conv_rate, proposal_rate, close_rate, committed_vs_floor, cycle_days. Until supplied, defaults are historical rates tagged [A].
+Refresh: `cp work/strategist/numbers.json app/data/numbers.json`.
+
+## Deploy (OWNER GATES, needs your logins)
+1. Supabase: new project (free) > Project Settings > Database > copy the connection string (Session pooler). That is `DATABASE_URL`.
+2. GitHub: create a PRIVATE repo, push the contents of `app/` as the repo root (`git init; git add .; git commit; git remote add origin ...; git push`). `.gitignore` already excludes local.db and secrets.
+3. share.streamlit.io > New app > pick the repo, main file `Home.py`, Advanced settings > Secrets:
+```
+DATABASE_URL = "postgresql://USER:PASS@HOST:6543/postgres"
+ANTHROPIC_API_KEY = "..."      # or GEMINI_API_KEY
+```
+4. First load seeds Postgres automatically (about 20 s). Edit a deal, reload in a private window, confirm it persisted.
+Cold start: free Streamlit Cloud sleeps after inactivity; first visit takes 30 to 60 s to wake. Open the link before submitting.
+Do not use local SQLite on Streamlit Cloud: it loses edits on restart.
