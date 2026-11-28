@@ -16,9 +16,10 @@ Tests: `python tests/test_flow.py` (edit a deal, KPIs and chatbot SQL change, pe
 |---|---|
 | `DATABASE_URL` | Supabase Postgres URI (use the pooler URI, `postgresql://...`). Unset = local SQLite |
 | `ANTHROPIC_API_KEY` | chatbot, model `claude-sonnet-5-5` (override `ANTHROPIC_MODEL`) |
-| `GEMINI_API_KEY` | free fallback (Google AI Studio), model `gemini-2.0-flash` (override `GEMINI_MODEL`) |
+| `GEMINI_API_KEY` | free fallback (Google AI Studio), default model `gemini-3.8-flash` (override with the `GEMINI_MODEL` secret if Google retires it; a 404 shows a message telling you to do this) |
 | `APP_PASSWORD` | optional. If set, the sidebar "Confirm reset" button needs this password. Everything else stays open to anyone with the link |
 | `CHAT_TURN_CAP` | optional, default 40. Max questions per browser session on the AI page (limits LLM spend) |
+If `DATABASE_URL` is set but unreachable, the app falls back to bundled demo SQLite and every page shows a warning with a sanitised hint (no URL, user, password or host is ever printed). `python tests/test_db_fallback.py` covers this.
 Anthropic wins if both are set. With neither, the chat page shows a "no key" message; the rest works.
 
 ## Targets and thresholds

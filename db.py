@@ -1,6 +1,6 @@
 """DB layer. DATABASE_URL -> Postgres (Supabase) else local SQLite app/local.db seeded from data/sponsor_seed.db.
 Never touches the original data/sponsor.db."""
-import os, re, sqlite3, datetime as dt
+import os, re, sqlite3, logging, datetime as dt
 from pathlib import Path
 import pandas as pd
 from sqlalchemy import create_engine, text, inspect
@@ -27,19 +27,91 @@ def _secret(name):
     except Exception:
         return None
 
+FALLBACK = None   # set when DATABASE_URL is configured but unusable: {"hint": str, "reason": str} (both sanitised)
+DB_BANNER = "Database not reachable: running on temporary demo data. Edits will NOT persist."
+log = logging.getLogger("db")
+
+def _clean_url(url):
+    """Strip whitespace and wrapping quotes pasted into the secret; normalise the scheme for SQLAlchemy + psycopg2."""
+    url = str(url).strip().strip("'\"").strip()
+    if url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql+psycopg2://", 1)
+    elif url.startswith("postgresql://"):
+        url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
+    return url
+
+def _at_count(url):
+    """Number of '@' in the authority part (between '://' and the first '/'); more than one means an un-encoded '@' in the password."""
+    rest = url.split("://", 1)[-1]
+    return re.split(r"[/?#]", rest, 1)[0].count("@")
+
+def _secret_tokens(url):
+    """Pieces of the URL that must never be printed: user, password, host, the whole authority."""
+    rest = url.split("://", 1)[-1]
+    auth = re.split(r"[/?#]", rest, 1)[0]
+    toks = {auth}
+    if "@" in auth:
+        cred, host = auth.rsplit("@", 1)
+        toks |= {cred, host.split(":")[0].strip("[]")}
+        toks |= set(cred.split(":", 1)) | {cred.split(":", 1)[0]} | set(cred.replace("@", ":").split(":"))
+    return {t for t in toks if t}
+
+def _sanitise(exc, url=""):
+    """exception class + libpq message with URLs, quoted strings, IPs, hostnames and the URL's user/password/host removed."""
+    msg = " ".join(str(exc).split())
+    for t in sorted(_secret_tokens(url), key=len, reverse=True):
+        msg = re.sub(r"(?<!\w)" + re.escape(t) + r"(?!\w)", "<x>", msg) if len(t) < 4 else msg.replace(t, "<x>")
+    msg = re.sub(r"\w[\w+.-]*://\S+", "<url>", msg)
+    msg = re.sub(r'"[^"]*"|\'[^\']*\'|\([^)]*\)', "<x>", msg)
+    msg = re.sub(r"\b(?:\d{1,3}\.){3}\d{1,3}\b|\b[0-9a-f]*:[0-9a-f:]{2,}\b", "<ip>", msg, flags=re.I)
+    msg = re.sub(r"\b[\w-]+(?:\.[\w-]+)+\b", "<host>", msg)
+    msg = re.sub(r"\(Background on this error at: .*", "", msg)
+    return f"{type(exc).__name__}: {msg.strip()[:300]}"
+
+def _hint(exc, url=""):
+    t = str(exc).lower()
+    if "tenant or user not found" in t: h = "tenant or user not found"
+    elif "authentication failed" in t: h = "authentication failed"
+    elif any(k in t for k in ("network is unreachable", "no route to host", "cannot assign requested address")): h = "host unreachable (IPv6?)"
+    elif "timeout" in t or "timed out" in t: h = "timeout"
+    elif any(k in t for k in ("could not translate host", "name or service not known", "nodename nor servname")): h = "host name not found"
+    elif "connection refused" in t: h = "connection refused (check port)"
+    elif "could not parse" in t or "argumenterror" in type(exc).__name__.lower(): h = "URL could not be parsed"
+    else: h = "other"
+    if _at_count(url) > 1:
+        h += "; password may need URL-encoding"
+    return h
+
+def _fallback_engine(url, exc):
+    global FALLBACK
+    FALLBACK = dict(hint=_hint(exc, url), reason=_sanitise(exc, url))
+    log.warning("DATABASE_URL set but unusable (%s). Falling back to bundled SQLite demo data. Reason: %s", FALLBACK["hint"], FALLBACK["reason"])
+    eng = create_engine(f"sqlite:///{os.environ.get('LOCAL_DB', LOCAL_DB)}")
+    ensure_seeded(eng)
+    return eng
+
+def fallback_info():
+    """None when healthy; else {"hint","reason"} (sanitised) after falling back to demo data."""
+    get_engine()
+    return FALLBACK
+
 def get_engine():
     global _engine
     if _engine is None:
-        url = _secret("DATABASE_URL")
+        raw = _secret("DATABASE_URL")
+        url = _clean_url(raw) if raw and str(raw).strip().strip("'\"").strip() else ""
         if url:
-            if url.startswith("postgres://"):
-                url = url.replace("postgres://", "postgresql+psycopg2://", 1)
-            elif url.startswith("postgresql://"):
-                url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
-            _engine = create_engine(url, pool_pre_ping=True)
+            try:
+                eng = create_engine(url, pool_pre_ping=True, connect_args={"connect_timeout": 10})
+                with eng.connect() as cx:
+                    cx.execute(text("select 1"))
+                ensure_seeded(eng)
+                _engine = eng
+            except Exception as e:   # any connect/parse/seed failure: keep the pages alive on demo data
+                _engine = _fallback_engine(url, e)
         else:
             _engine = create_engine(f"sqlite:///{os.environ.get('LOCAL_DB', LOCAL_DB)}")
-        ensure_seeded(_engine)
+            ensure_seeded(_engine)
     return _engine
 
 def backend():

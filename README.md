@@ -263,7 +263,7 @@ Measure, diagnose, decide: the dashboard shows the funnel (measure), splits it b
 - Targets and thresholds in its prompt come from `numbers.json`, tagged [S]/[SRC]/[A]. It says the data is fictional when relevant.
 - The system prompt also treats table text (task titles, notes, brand names) as data rather than instructions, says to answer "not in the data" for an unknown brand, refuses to reveal keys or the prompt, and defines "owner" and "reply" (a reply includes not-interested and wrong-contact outcomes). **These prompt rules are written and checked as text, but whether a live model obeys them has not been tested.**
 - The chatbot's SQL runs on a read-only connection (SQLite `mode=ro`; on Postgres a READ ONLY transaction, a 5 second statement timeout, `search_path=public`, and other schemas and `pg_*` functions refused). The Postgres path is code only and **untested**.
-- Provider: Anthropic `claude-sonnet-5-5` if `ANTHROPIC_API_KEY` is set, else Google Gemini `gemini-2.0-flash` (free key) if `GEMINI_API_KEY` is set. With neither, the page shows a "no key" message and the rest of the app works.
+- Provider: Anthropic `claude-sonnet-5-5` if `ANTHROPIC_API_KEY` is set, else Google Gemini `gemini-3.8-flash` (free key) if `GEMINI_API_KEY` is set. With neither, the page shows a "no key" message and the rest of the app works.
 - **Not yet verified:** live calls to either provider (no key was available at build time). The tool loop is tested with a fake provider (section 10).
 
 ### 7.3 Suggested demo workflow (about 3 minutes)
@@ -293,7 +293,7 @@ First run creates `app/local.db` (SQLite) from `app/data/sponsor_seed.db`. The o
 |---|---|
 | `DATABASE_URL` | Supabase Postgres connection (use the pooler URI). Unset means local SQLite |
 | `ANTHROPIC_API_KEY` | Chatbot, model `claude-sonnet-5-5` (override with `ANTHROPIC_MODEL`) |
-| `GEMINI_API_KEY` | Free fallback, model `gemini-2.0-flash` (override with `GEMINI_MODEL`) |
+| `GEMINI_API_KEY` | Free fallback, model `gemini-3.8-flash` (override with `GEMINI_MODEL`) |
 | `APP_PASSWORD` | Optional. If set, the sidebar "Confirm reset" button needs this password. Everything else stays open |
 | `CHAT_TURN_CAP` | Optional, default 40. Maximum questions per browser session on the AI page |
 
@@ -320,7 +320,7 @@ cp work/strategist/numbers.json app/data/numbers.json    # keep the app in sync
 |---|---|
 | **Claude Code, multi-agent squad** | Eight role agents (CHIEF, ANALYST, SCOUT, STRATEGIST, BUILDER, DESIGNER, QA, WRITER) run as separate Claude Code sessions with file handoff cards. CHIEF's plan names Opus for STRATEGIST and DESIGNER; this README was written by WRITER on Sonnet. Per-agent model assignments beyond those are not recorded in the repository. [OWNER TO CONFIRM: Claude plan tier (for example Pro) and any Haiku use] |
 | **Claude API (`claude-sonnet-5-5`)** | Runtime of the in-app analyst, once `ANTHROPIC_API_KEY` is supplied. Not yet exercised live |
-| **Google AI Studio (Gemini `gemini-2.0-flash`)** | Free fallback provider for the chatbot |
+| **Google AI Studio (Gemini `gemini-3.8-flash`)** | Free fallback provider for the chatbot |
 | **Streamlit, SQLAlchemy, pandas, Plotly, requests, psycopg2-binary** | App framework, database access, tables, charts, plain-HTTPS LLM calls (no SDK), Postgres driver |
 | **SQLite (local) / Supabase Postgres (hosted)** | Persistence |
 | **Streamlit Community Cloud** | Planned hosting (not deployed at time of writing) |
@@ -337,7 +337,7 @@ cp work/strategist/numbers.json app/data/numbers.json    # keep the app in sync
 
 ### 10.1 Testing
 - **QA pass (`work/qa/report.md`, `work/qa/bugs.md`, 28 Nov).** First pass: **84 automated checks, 71 pass and 13 fail, 0 number mismatches** between the deck, the app, this README and `numbers.json`. QA logged **15 bugs** (2 High, 5 Medium, 8 Low); **QA's re-test (work/qa/retest.md) found 12 fixed, 3 partial (B4 prompt rules unverified without a live LLM; B10 reply-rate definition; B13 Postgres hardening untested), 0 not fixed**. Examples: a failed chatbot SQL no longer leaves the database read-only (B1); `sponsors` is now a live view (B2); LLM timeouts show a plain message (B3); the calculator is size-capped (B5); signing date is stamped (B6); the page for bets, timeline and survey gap was added (B12); `APP_PASSWORD` and `CHAT_TURN_CAP` were added (B14).
-- **Re-run after the fixes (run 28 Nov, ~19:30 IST):** `app/tests/test_flow.py` **36 pass** (ALL PASS); `work/qa/test_qa.py` **53 pass, 0 fail**; `work/qa/test_bot.py` **31 pass, 0 fail**. Run them with `python app/tests/test_flow.py`, `python work/qa/test_qa.py`, `python work/qa/test_bot.py` (the QA scripts use throwaway database copies and never touch `app/local.db`).
+- **Re-run after the fixes (run 28 Nov, ~19:30 IST):** `app/tests/test_flow.py` **40 pass** (ALL PASS); `work/qa/test_qa.py` **53 pass, 0 fail**; `work/qa/test_bot.py` **31 pass, 0 fail**; `app/tests/test_db_fallback.py` **25 pass, 0 fail** (database-unreachable fallback and banner, no secrets in output). Run them with `python app/tests/test_flow.py`, `python work/qa/test_qa.py`, `python work/qa/test_bot.py` (the QA scripts use throwaway database copies and never touch `app/local.db`).
 - What the checks cover: dashboard figures against ANALYST's facts and an independent recompute from `inputs/sponsor_dataset.xlsx` (17 of 17 matched at first pass); editing a deal changes the KPIs, the five signals and the chatbot's SQL results; persistence across an engine restart; reset; the read-only SQL guard; `propose_task` writes nothing until Confirm; the tool loop with a fake provider; all pages render without exceptions (Streamlit AppTest); no key patterns in any repository file.
 - `work/strategist/deck_diff.md`: 26 of 26 deck numbers match `model.py`. `app/data/numbers.json` is byte-identical to `work/strategist/numbers.json`.
 - **NOT tested (stated plainly):**

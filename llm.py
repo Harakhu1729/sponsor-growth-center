@@ -5,7 +5,7 @@ import requests
 import db, metrics, config
 
 ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 
 TOOLS = [
     dict(name="run_sql", description="Run ONE read-only SELECT on the live database (max 200 rows). Use for any figure not in get_dashboard_metrics. Join on IDs, not names.",
@@ -96,6 +96,16 @@ NO_KEY = ("No LLM key configured. Set ANTHROPIC_API_KEY (model claude-sonnet-5-5
 
 LLM_FAIL = "The AI analyst could not reach the language model ({why}). Your data is unaffected; please try again in a moment."
 
+MODEL_GONE = ("The language model '{m}' is not available (404 / model not found). Set the {var} secret to a current model "
+              "name in Streamlit secrets or the environment, then reload. Your data is unaffected.")
+
+def _http_fail(r, model, var):
+    """Plain message for a non-200 provider reply. 404 / model-not-found -> tell the owner which secret to set (never echo the body)."""
+    low = (r.text or "")[:500].lower()
+    if r.status_code == 404 or "no longer available" in low or ("model" in low and "not found" in low):
+        return MODEL_GONE.format(m=model, var=var)
+    return f"LLM error {r.status_code}: {r.text[:200]}"
+
 def _guard(fn):
     """Provider calls never raise to the page: network and malformed-response errors become a plain message."""
     import functools
@@ -119,7 +129,7 @@ def _anthropic(messages, proposals, trace, key, post=None):
                  headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
                  json=dict(model=ANTHROPIC_MODEL, max_tokens=1500, system=system_prompt(), tools=tools, messages=msgs))
         if r.status_code != 200:
-            return f"LLM error {r.status_code}: {r.text[:200]}"
+            return _http_fail(r, ANTHROPIC_MODEL, "ANTHROPIC_MODEL")
         d = r.json()
         msgs.append(dict(role="assistant", content=d["content"]))
         uses = [b for b in d["content"] if b["type"] == "tool_use"]
@@ -144,7 +154,7 @@ def _gemini(messages, proposals, trace, key, post=None):
                  headers={"x-goog-api-key": key}, json=dict(systemInstruction=dict(parts=[dict(text=system_prompt())]),
                  tools=[dict(functionDeclarations=decl)], contents=contents))
         if r.status_code != 200:
-            return f"LLM error {r.status_code}: {r.text[:200]}"
+            return _http_fail(r, GEMINI_MODEL, "GEMINI_MODEL")
         parts = (r.json().get("candidates") or [{}])[0].get("content", {}).get("parts", [])
         calls = [p["functionCall"] for p in parts if "functionCall" in p]
         contents.append(dict(role="model", parts=parts))
