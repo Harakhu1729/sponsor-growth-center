@@ -84,7 +84,7 @@ def signals():
     out = []
     out.append(dict(key="s1", label="Reply rate by day %s (brands pitched)" % rr["day"], value=rr["overall"], fmt="pct", direction="higher",
         green=T("threshold.s1.green_min"), red=T("threshold.s1.red_below"), tag=tg("threshold.s1.green_min"),
-        status=_band(rr["overall"], True, T("threshold.s1.green_min"), T("threshold.s1.red_below")), detail=rr["by_channel"],
+        status=_band(rr["overall"], True, T("threshold.s1.green_min"), T("threshold.s1.red_below")), detail=rr["by_channel"], definition=rr["definition"],
         action_red="Drop the channel; move to introductions"))
     out.append(dict(key="s2", label="Proposal to signed", value=f["close_rate"], fmt="pct", direction="higher",
         green=T("threshold.s2.green_min"), red=T("threshold.s2.red_below"), tag=tg("threshold.s2.green_min"),
@@ -122,7 +122,7 @@ def snapshot():
     """Everything in one dict: used by the chatbot's get_dashboard_metrics tool."""
     return dict(funnel=funnel_by(None), by_channel=funnel_by("channel").to_dict("records"),
                 by_industry=funnel_by("industry").to_dict("records"), deals=deal_stats(),
-                signals=[{k: v for k, v in s.items() if k in ("key", "label", "value", "status", "green", "red", "tag", "detail", "extra")} for s in signals()],
+                signals=[{k: v for k, v in s.items() if k in ("key", "label", "value", "status", "green", "red", "tag", "detail", "extra", "definition")} for s in signals()],
                 targets=dict(floor_inr=config.val("target.floor_inr"), stretch_inr=config.val("target.stretch_inr"),
                              base_signed=config.val("base.signed"), stretch_signed=config.val("stretch.signed")),
                 cash=cash_stats(), reply_rate_by_channel=reply_rate_by_channel(),

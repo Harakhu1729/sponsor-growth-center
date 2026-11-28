@@ -22,7 +22,7 @@ g = {k: T(f"survey_gap.{k}") for k in ("prospects", "conversations", "proposals"
 f = metrics.funnel_by(None)
 if None not in g.values():
     a, b, c, d = st.columns(4)
-    a.metric("Prospects needed", f"{g['prospects']:,.0f}", f"{g['prospects'] - f['prospects']:+,.0f} vs live 2025 funnel ({f['prospects']})", delta_color="off")
+    a.metric("Prospects needed", f"{g['prospects']:,.0f}", f"{g['prospects'] - f['prospects']:+,.0f} vs live funnel ({f['prospects']})", delta_color="off")
     b.metric("Signed deals needed", f"{g['signed']:,.0f}", f"{g['signed'] - f['signed']:+,.0f} vs live ({f['signed']})", delta_color="off")
     c.metric("Committed Rs", ui.inr(g["committed_inr"]))
     d.metric("Volume vs 2025", f"{g['volume_multiple_vs_2025']:.2f}x")
@@ -38,6 +38,10 @@ bets = T("bets", []) or []
 camps = db.q("select sponsor_campaign_id, status, owner_name from campaigns").set_index("sponsor_campaign_id")
 if not bets:
     st.info("bets missing from numbers.json.")
+LABELS = {"min median deal inr": "min median deal", "stop after days": "stop after (days)"}
+def _lab(k):
+    k = k.replace("_", " ")
+    return LABELS.get(k, k)
 for b in bets:
     rank = int(b["rank"]); cid = f"SC{6 + rank:02d}"
     with st.container(border=True):
@@ -48,7 +52,7 @@ for b in bets:
         st.markdown(f"Budget / timeline: {b['budget_timeline']}  \nKPI test {tg('bets')}: **{b['kpi_test']}**")
         tgt = {k[len(f"bet{rank}."):]: fmt(k, v) + " " + tg(k) for k, v in raw.items() if k.startswith(f"bet{rank}.")}
         if tgt:
-            st.caption("Test targets: " + "; ".join(f"{k.replace('_', ' ')} = {v}" for k, v in tgt.items()))
+            st.caption("Test targets: " + "; ".join(f"{_lab(k)} = {v}" for k, v in tgt.items()))
 
 # ---- timeline
 W = T("timeline.window_days", 16)

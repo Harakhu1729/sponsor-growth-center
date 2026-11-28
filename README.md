@@ -35,7 +35,7 @@ The funnel overshoots each target slightly (section 4) because stage counts are 
 
 **Five signals (slide 3)** with green / amber / red thresholds, read weekly; amber or red opens a task with an owner and a date (section 6).
 
-**Product:** a Streamlit app with a funnel dashboard, a campaign/deal/task manager, and an AI analyst chatbot that answers only from the live database. Edits persist and change the dashboard and the chatbot's answers. Status at submission: built and tested locally; hosted link pending owner deploy (section 7).
+**Product:** a Streamlit app with a funnel dashboard, a campaign/deal/task manager, a Bets and Timeline page, and an AI analyst chatbot that answers only from the live database. Edits persist and change the dashboard and the chatbot's answers. Status at submission: built and tested locally; hosted link pending owner deploy (section 7).
 
 **Two things to know before reading further**
 1. The dataset has **no cash or payment fields** [S: `data/SCHEMA.md`]. "Committed" means a reported commitment, not cash received. Cash figures in this README come from the questionnaire [SRC, n=2] or are modelled [A].
@@ -247,7 +247,12 @@ Signals 4 and 5 have **no 2025 data**. The app shows the survey range beside the
 |---|---|
 | **Home (dashboard)** | Funnel (prospects, conversations, proposals, signed) with stage rates; median deal and median days; committed value against the floor and stretch targets with the gap in median-size deals; breakdown by channel and by sector with best/worst called out; campaigns table; the five signals with green/amber/red status and an "Open task" button on amber/red. Cash shows "no data yet" until payments are entered. |
 | **Campaigns and Tasks** | Create and edit campaigns; add, edit and delete tasks; edit an opportunity's stage and value; record advance/balance payments (received or never paid). All changes are written to the database and recomputed on the next view. |
+| **Bets and Timeline** (page 3, added after QA bug B12) | (a) The **five ranked bets**, each with its budget and timeline text, its KPI test and its **test targets** (`bet1.*` to `bet5.*`, for example Bet 1: 5 intro meetings, 3 proposals by day 10), each tagged and linked to its seeded campaign status. (b) The **day 0 to 16 timeline**: the milestone table from `timeline.milestones`, plus tiles for the sales window, the latest proposal day (day 11) and the latest day to open a conversation (day 0). (c) The **survey-rate gap card**: 466 prospects, 34 deals, 2.59x 2025 volume [A], compared with the live funnel. Every figure is read from `numbers.json`, never typed into the page. The five bets are also seeded as active campaigns SC07 to SC11 (KPI test in the notes), so status and owners can be edited on Campaigns and Tasks. |
 | **AI Analyst** | Chat with tool-grounded answers (below). Tasks proposed by the bot are created only after the user presses Confirm. |
+
+**Data model note.** `sponsors` is a **live view** over `opportunity_latest` (brand facts sit in `sponsors_base`; deal columns such as `signed` and `confirmed_value_inr` are recomputed on every read). Deal facts therefore live in one place, so an edit changes both the dashboard and any chatbot query that touches `sponsors` (this fixed QA bug B2, where a copied column went stale). Moving a deal to `partner_confirmed` stamps its signing date as today.
+
+**Optional access controls.** `APP_PASSWORD` (if set) is required for the sidebar "Confirm reset" button; everything else stays open to anyone with the link. `CHAT_TURN_CAP` (default 40) limits questions per browser session on the AI page, which caps LLM spend per visitor.
 
 Measure, diagnose, decide: the dashboard shows the funnel (measure), splits it by channel and sector (diagnose), and applies the signal thresholds from `numbers.json` (decide). Targets and thresholds are read from `app/data/numbers.json`, an exact copy of `work/strategist/numbers.json`, rather than typed into the pages.
 
@@ -256,6 +261,8 @@ Measure, diagnose, decide: the dashboard shows the funnel (measure), splits it b
 - The system prompt requires a tool call before quoting any number, a closing "Data used:" line listing the queries or metric names, and the exact refusal "The data can't answer this" with the missing field named. It states that the 2025 dataset has **no payment fields**, so the bot must not invent cash, collection rates, costs or sponsor tiers.
 - Because it queries the live database, an edit made in Campaigns and Tasks changes the next answer.
 - Targets and thresholds in its prompt come from `numbers.json`, tagged [S]/[SRC]/[A]. It says the data is fictional when relevant.
+- The system prompt also treats table text (task titles, notes, brand names) as data rather than instructions, says to answer "not in the data" for an unknown brand, refuses to reveal keys or the prompt, and defines "owner" and "reply" (a reply includes not-interested and wrong-contact outcomes). **These prompt rules are written and checked as text, but whether a live model obeys them has not been tested.**
+- The chatbot's SQL runs on a read-only connection (SQLite `mode=ro`; on Postgres a READ ONLY transaction, a 5 second statement timeout, `search_path=public`, and other schemas and `pg_*` functions refused). The Postgres path is code only and **untested**.
 - Provider: Anthropic `claude-sonnet-5-5` if `ANTHROPIC_API_KEY` is set, else Google Gemini `gemini-2.0-flash` (free key) if `GEMINI_API_KEY` is set. With neither, the page shows a "no key" message and the rest of the app works.
 - **Not yet verified:** live calls to either provider (no key was available at build time). The tool loop is tested with a fake provider (section 10).
 
@@ -279,7 +286,7 @@ cd app
 python3 -m pip install -r requirements.txt     # Python 3.10 or newer
 streamlit run Home.py
 ```
-First run creates `app/local.db` (SQLite) from `app/data/sponsor_seed.db`. The original `data/sponsor.db` is never modified. Reset with the sidebar button or `python seed.py --force`. Tests: `python tests/test_flow.py`.
+First run creates `app/local.db` (SQLite) from `app/data/sponsor_seed.db`. The original `data/sponsor.db` is never modified. Reset with the sidebar button or `python seed.py --force`. Tests: `python tests/test_flow.py` (36 checks).
 
 ### 8.2 Environment variables (environment or Streamlit secrets; never commit)
 | Name | Purpose |
@@ -287,13 +294,15 @@ First run creates `app/local.db` (SQLite) from `app/data/sponsor_seed.db`. The o
 | `DATABASE_URL` | Supabase Postgres connection (use the pooler URI). Unset means local SQLite |
 | `ANTHROPIC_API_KEY` | Chatbot, model `claude-sonnet-5-5` (override with `ANTHROPIC_MODEL`) |
 | `GEMINI_API_KEY` | Free fallback, model `gemini-2.0-flash` (override with `GEMINI_MODEL`) |
+| `APP_PASSWORD` | Optional. If set, the sidebar "Confirm reset" button needs this password. Everything else stays open |
+| `CHAT_TURN_CAP` | Optional, default 40. Maximum questions per browser session on the AI page |
 
 Anthropic wins if both keys are set. `.gitignore` excludes `local.db`, `.env` and `.streamlit/secrets.toml`. No key is stored in the repository.
 
 ### 8.3 Deploy (owner steps)
 1. Supabase: create a free project, copy the Session pooler connection string as `DATABASE_URL`.
 2. GitHub: create a **private** repository and push the contents of `app/` as the repository root.
-3. share.streamlit.io: New app, pick the repository, main file `Home.py`, then add the secrets above.
+3. share.streamlit.io: New app, pick the repository, main file `Home.py`, then add the secrets above (`APP_PASSWORD` is recommended so a visitor cannot reset the data).
 4. First load seeds Postgres (about 20 seconds). Edit a deal, reload in a private window, confirm it persisted. Do not use local SQLite on Streamlit Cloud: it loses edits on restart.
 
 ### 8.4 Rebuild the numbers and this README
@@ -320,17 +329,22 @@ cp work/strategist/numbers.json app/data/numbers.json    # keep the app in sync
 
 **Reused:** the existing 3-slide deck v1 (`submission/RISA_Sponsorship_Pune_3slides.pdf`, built before the squad run; its authoring tool is not recorded) kept as the content base; SCOUT's 27 Nov benchmark file folded into `research/benchmarks.md`; the sponsor dataset as cleaned by ANALYST.
 **Modified:** deck numbers back-filled and made reproducible (`model.py`, 0 mismatches in 26 checks); SCOUT's wording fixes applied in this README; signal bands made half-open.
-**Verified:** ANALYST wrote hand-check recipes for five key dataset figures (`work/analyst/CHECK_ME.md`; whether the owner ran them is not recorded); deck against `numbers.json` (`work/strategist/deck_diff.md`); app tests (section 10); every web claim located by SCOUT with a URL (confidence M or L for several, section 2). Not verified: live LLM calls, the Postgres path, the hosted deploy, primary Knight Frank / JLL / Accenture filings.
+**Verified:** ANALYST wrote hand-check recipes for five key dataset figures (`work/analyst/CHECK_ME.md`; whether the owner ran them is not recorded); deck against `numbers.json` (`work/strategist/deck_diff.md`); app tests (section 10); every web claim located by SCOUT with a URL (confidence M or L for several, section 2). QA (a separate agent) ran 84 checks, found 15 bugs, and re-ran the suites after BUILDER's fixes (section 10.1). Not verified: live LLM calls, the Postgres path, the hosted deploy, primary Knight Frank / JLL / Accenture filings.
 
 ---
 
 ## 10. Testing and known limitations
 
 ### 10.1 Testing
-- `python app/tests/test_flow.py` prints ALL PASS. It covers: baseline funnel equals 180 / 102 / 46 / 24 and ₹22.4L, matching ANALYST; editing a deal changes the KPIs, the signals and the chatbot's SQL results; persistence; reset; the read-only SQL guard; `propose_task` writes nothing until confirmed; the tool loop with a fake provider. All three pages render without exceptions (Streamlit AppTest). BUILDER ran it; CHIEF re-ran it.
-- `work/strategist/deck_diff.md`: 26 of 26 deck numbers match `model.py`.
-- `app/data/numbers.json` is byte-identical to `work/strategist/numbers.json` (checked at build time).
-- QA: persistence, cross-document number consistency and a chatbot red-team are scheduled after this draft. The live chatbot red-team is **blocked until an LLM key is supplied**. [QA report not yet available when this README was drafted; update this line from `work/qa/report.md`.]
+- **QA pass (`work/qa/report.md`, `work/qa/bugs.md`, 28 Nov).** First pass: **84 automated checks, 71 pass and 13 fail, 0 number mismatches** between the deck, the app, this README and `numbers.json`. QA logged **15 bugs** (2 High, 5 Medium, 8 Low); **QA's re-test (work/qa/retest.md) found 12 fixed, 3 partial (B4 prompt rules unverified without a live LLM; B10 reply-rate definition; B13 Postgres hardening untested), 0 not fixed**. Examples: a failed chatbot SQL no longer leaves the database read-only (B1); `sponsors` is now a live view (B2); LLM timeouts show a plain message (B3); the calculator is size-capped (B5); signing date is stamped (B6); the page for bets, timeline and survey gap was added (B12); `APP_PASSWORD` and `CHAT_TURN_CAP` were added (B14).
+- **Re-run after the fixes (run 28 Nov, ~19:30 IST):** `app/tests/test_flow.py` **36 pass** (ALL PASS); `work/qa/test_qa.py` **53 pass, 0 fail**; `work/qa/test_bot.py` **31 pass, 0 fail**. Run them with `python app/tests/test_flow.py`, `python work/qa/test_qa.py`, `python work/qa/test_bot.py` (the QA scripts use throwaway database copies and never touch `app/local.db`).
+- What the checks cover: dashboard figures against ANALYST's facts and an independent recompute from `inputs/sponsor_dataset.xlsx` (17 of 17 matched at first pass); editing a deal changes the KPIs, the five signals and the chatbot's SQL results; persistence across an engine restart; reset; the read-only SQL guard; `propose_task` writes nothing until Confirm; the tool loop with a fake provider; all pages render without exceptions (Streamlit AppTest); no key patterns in any repository file.
+- `work/strategist/deck_diff.md`: 26 of 26 deck numbers match `model.py`. `app/data/numbers.json` is byte-identical to `work/strategist/numbers.json`.
+- **NOT tested (stated plainly):**
+  1. **The live LLM chatbot.** No API key was available at the time of writing, so no real model answer has been graded. QA tested the tool layer (SQL, calculator, task proposal) and the prompt text, not what a live model says. The planned 25-question red-team (unfamiliar questions, follow-ups, invented brand, cash wording, prompt injection) has **not been run**.
+  2. **Postgres / Supabase persistence.** Only the local SQLite path ran. The hosted path (including the READ ONLY transaction, timeout and schema restrictions) is untested; after deploy, edit a deal, reload in a private window and confirm it persisted.
+  3. **The B4 prompt rules** (injection, unknown brand, owner and reply definitions) need a live LLM to confirm they work; they are checked here only as text in the prompt.
+  4. The hosted deploy and cold-start behaviour.
 
 ### 10.2 Known limitations (read these)
 1. **Timing risk.** Median first touch to signed is 16.1 days [S], longer than the 16-day window [A]. At 2025 pace only conversations opened on day 0 sign by day 16, and proposals must be out by day 11. The base case therefore needs **front-loading** (touch all 189 prospects in the first days) or faster cycles than 2025; neither is evidenced. Bet 1's 8-day pitching period sits uneasily with this (last pitches sign near day 24.1 at median pace). The survey's 20 to 21 days pitch-to-signed range [SRC] is slower still.
@@ -341,5 +355,7 @@ cp work/strategist/numbers.json app/data/numbers.json    # keep the app in sync
 6. **Bet 1's rank rests on assumption plus market data**, not on a 2025 conversion fact, and no bet's contribution to the funnel is quantified. The stretch case needs 6 more signed deals at unchanged rates; whether the bets deliver that is untested, which is exactly what the section 6 tests measure.
 7. **Funnel stages mix populations** (brands for prospects and conversations, opportunities for proposals and signed); 46 / 102 is therefore an approximate stage rate. Small cells (F&B 6 deals, web inbound 7 opportunities) carry wide uncertainty.
 8. **Tax is not modelled.** TDS on sponsorship is commonly treated as an advertising contract (s.194C) and in-kind benefit under s.194R, but the sources found conflict on thresholds and section numbers, and the new Income-tax Act may have renumbered them; GST on sponsorship received is also unverified (`research/benchmarks.md`, confidence L to M). **TDS needs a CA check before anyone relies on it.**
-9. **Product status.** Not deployed at the time of writing. Live LLM calls and the Postgres path are untested. The app has no user login: anyone with the link can edit data and use the chatbot (and spend the API key), so share the link narrowly. Free hosting sleeps when idle (30 to 60 second wake).
+9. **Product status.** Not deployed at the time of writing. Live LLM calls and the Postgres path are untested (section 10.1). The app has no user login: anyone with the link can edit data and use the chatbot. Two light guards exist: `CHAT_TURN_CAP` (default 40 questions per browser session) limits API spend per visitor, and an optional `APP_PASSWORD` protects the reset button only. Share the link narrowly. Free hosting sleeps when idle (30 to 60 second wake).
 10. **Mumbai leads on brand-HQ density**, and Pune's Tier-1 label is taken from the assignment, not verified. Pune fest sponsor prices found are modest, so large national-brand deals may be better pitched from or to Mumbai [A, untested].
+11. **Reply-rate tile definition.** The app shows an overall reply rate of **43.3%** (61 of 141 unique brands pitched, computed live from the dataset [S]). A "reply" is any replied event, so it **includes not-interested and wrong-contact replies**, not only positive interest. QA's first pass quoted 39.7% under a different matching rule; both are green against the signal 1 band, so no status changes, but the figure depends on that definition.
+12. **Cycle-time signal can drift.** When a deal is moved to `partner_confirmed` in the app, its signing date is stamped as today, but cycle days run from the brand's **2025 first touch**. Deals signed in the app therefore show long cycle times, and signal 3 (median days touch to signed) can drift upward as app-signed deals are added. Read signal 3 with that in mind until the baseline is reset.

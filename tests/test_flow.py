@@ -95,4 +95,17 @@ check("could not reach" in ans, "B3 network error returns a plain message")
 check(0 < (metrics.reply_rate_by_channel()["brands_pitched"]) <= 148 and metrics.reply_rate_by_channel()["brands_pitched"] == 141, "B10 overall reply uses 141 unique brands")
 sp = llm.system_prompt()
 check(all(w in sp for w in ("untrusted", "not in the data", "Brand owner", "Ignore")), "B4 prompt has injection/not-found/owner rules")
+# --- F1/F2: signal tasks carry owner + due date; definition shown; duplicate guard
+import datetime as _dt
+db.reset_to_original()
+sg = {s["key"]: s for s in metrics.signals()}
+check("replies within" in sg["s1"]["definition"] and "not_interested" in sg["s1"]["definition"], "F1 signal 1 carries its definition")
+dflt = db.signal_task_defaults(_dt.date(2026, 11, 28))
+check(dflt["due_date"] == "2026-12-01" and dflt["owner_name"] in ("Kabir Shah", "Riya Kapoor"), f"F2 defaults: due today+3, owner derived ({dflt})")
+check(dflt["owner_name"] == db.suggest_owner() == "Kabir Shah", "F2 owner = brand owner with most open deals")
+tid = db.add_task("sig", signal_key="s1", **dflt)
+row = db.q("select owner_name, due_date from tasks where task_id=:t", {"t": tid}).iloc[0]
+check(row.owner_name == dflt["owner_name"] and row.due_date == dflt["due_date"], "F2 task stored with owner and due date")
+check(len(db.q("select task_id from tasks where signal_key='s1' and status in ('todo','doing')")) == 1, "F2 duplicate-open guard query sees the open task")
+db.reset_to_original()
 print("ALL PASS")

@@ -195,6 +195,17 @@ def add_task(title, owner_name="", due_date="", status="todo", campaign_id="", o
              h=brand_name, i=signal_key, j=notes, k=now()))
     return tid
 
+def suggest_owner():
+    """Brand owner with the most open deals (not signed/lost/withdrawn); '' when none can be derived."""
+    d = q("select b.owner_name o, count(*) n from opportunity_latest x join brands b on b.brand_id=x.brand_id "
+          "where x.stage not in ('partner_confirmed','lost','withdrawn') and coalesce(b.owner_name,'')<>'' group by 1 order by n desc, o")
+    return str(d.o[0]) if len(d) else ""
+
+def signal_task_defaults(today=None):
+    """Owner + due date for a task opened from an amber/red signal: due today+3 days [A], owner = suggest_owner() or unassigned."""
+    today = today or dt.date.today()
+    return dict(owner_name=suggest_owner(), due_date=(today + dt.timedelta(days=3)).isoformat())
+
 def update_task(task_id, **f):
     allowed = {"title", "owner_name", "due_date", "status", "campaign_id", "opportunity_id", "brand_name", "notes"}
     f = {k: str(v) for k, v in f.items() if k in allowed}

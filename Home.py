@@ -85,17 +85,21 @@ for s in metrics.signals():
     g, r = s["green"], s["red"]
     rule = (f"green at {g*100:.0f}%+, red below {r*100:.0f}%" if s["fmt"] == "pct" and s["direction"] == "higher" else f"green at {g:g} days or less, red at {r:g}+ days")
     a.markdown(f"**{s['label']}**  \n<small>thresholds {s['tag']}: {rule}{'; ' + s['extra'] if s.get('extra') else ''}</small>", unsafe_allow_html=True)
-    b.markdown(f"{colour[s['status']]} **{s['status'].upper()}**: {shown}  \n<small>{verdict[s['status']]}" + (f"; benchmark {s['benchmark']} [SRC]" if s.get("benchmark") and s["status"] == "no data" else "") + "</small>", unsafe_allow_html=True)
+    b.markdown(f"{colour[s['status']]} **{s['status'].upper()}**: {shown}  \n<small>{verdict[s['status']]}" + (f"; benchmark {s['benchmark']} [SRC]" if s.get("benchmark") and s["status"] == "no data" else "") + (f"  \n{s['definition']}" if s.get("definition") else "") + "</small>", unsafe_allow_html=True)
     if s["status"] in ("amber", "red"):
+        c.caption("Opens a task: owner = brand owner with most open deals, due in 3 days [A]")
         if c.button("Open task", key=f"sig_{s['key']}"):
             act = s["action_red"] if s["status"] == "red" else "Review and tune"
             dup = db.q("select task_id from tasks where signal_key=:k and status in ('todo','doing') order by task_id", {"k": s["key"]})
             if len(dup):
                 c.info(f"Already open: task {dup.task_id[0]}")
             else:
-                tid = db.add_task(f"{act}: {s['label']} is {s['status']} ({shown})", signal_key=s["key"], status="todo",
-                                  notes=f"Auto-created from dashboard signal {s['key']}. {rule}.")
-                c.success(f"Task {tid} created")
+                dflt = db.signal_task_defaults()
+                tid = db.add_task(f"{act}: {s['label']} is {s['status']} ({shown})" + ("" if dflt["owner_name"] else " - assign owner"),
+                                  owner_name=dflt["owner_name"], due_date=dflt["due_date"], signal_key=s["key"], status="todo",
+                                  notes=f"Auto-created from dashboard signal {s['key']}. {rule}. Due = today + 3 days [A]; "
+                                        + ("owner = brand owner with most open deals [A]." if dflt["owner_name"] else "no owner could be derived: assign an owner."))
+                c.success(f"Task {tid} created: owner {dflt['owner_name'] or 'unassigned - assign owner'}, due {dflt['due_date']}")
     if s.get("detail"):
         with b.expander("by channel"):
             st.dataframe(pd.DataFrame(s["detail"]).T, width="stretch")
