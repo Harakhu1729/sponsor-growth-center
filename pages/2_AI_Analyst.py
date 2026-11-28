@@ -4,7 +4,7 @@ import db, llm, ui
 st.set_page_config(page_title="AI Analyst", layout="wide")
 ui.sidebar()
 st.title("AI analyst")
-st.caption(f"Provider: {llm.provider() or 'none configured'}. Answers come from tool calls on the live database, so your edits change the answers. Tasks are created only after you press Confirm.")
+st.caption(f"Provider: {llm.provider() or 'none configured'} ({llm.LLM_VERSION}). Answers come from tool calls on the live database, so your edits change the answers. Tasks are created only after you press Confirm.")
 if not llm.provider():
     st.warning(llm.NO_KEY)
 

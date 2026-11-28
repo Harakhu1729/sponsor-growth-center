@@ -9,6 +9,7 @@ GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 # Fallback chain when a model is overloaded (429/5xx) or gone (404). All listed for the free AI Studio key on 28 Nov 2026.
 GEMINI_FALLBACKS = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite", "gemini-3.5-flash-lite"]
 RETRYABLE = (404, 429, 500, 502, 503, 504)
+LLM_VERSION = "fallback-v2"   # shown on the AI Analyst page to confirm which code is live
 
 TOOLS = [
     dict(name="run_sql", description="Run ONE read-only SELECT on the live database (max 200 rows). Use for any figure not in get_dashboard_metrics. Join on IDs, not names.",
