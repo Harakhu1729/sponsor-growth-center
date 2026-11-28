@@ -49,8 +49,13 @@ def reply_rate_by_channel(day=None):
         rep = g[g.event_type == "replied"].groupby("brand_id").t.min()
         ok = sum(1 for b, t0 in first.items() if b in rep.index and (rep[b] - t0).total_seconds() <= day * 86400)
         out[ch] = dict(brands_pitched=int(len(first)), replied_by_day=int(ok), rate=ok / len(first))
-    tot_p = sum(v["brands_pitched"] for v in out.values()); tot_r = sum(v["replied_by_day"] for v in out.values())
-    return dict(by_channel=out, overall=(tot_r / tot_p if tot_p else None), day=day)
+    # Overall = UNIQUE brands (a brand pitched on two channels counts once), not the sum of per-channel counts.
+    first_all = it[it.event_type == "outreach_sent"].groupby("brand_id").t.min()
+    rep_all = it[it.event_type == "replied"].groupby("brand_id").t.min()
+    ok_all = sum(1 for b, t0 in first_all.items() if b in rep_all.index and (rep_all[b] - t0).total_seconds() <= day * 86400)
+    return dict(by_channel=out, overall=(ok_all / len(first_all) if len(first_all) else None), day=day,
+                brands_pitched=int(len(first_all)), replied_by_day=int(ok_all),
+                definition="replies within %s days / unique brands pitched; a reply is any 'replied' event (includes not_interested and wrong_contact outcomes)" % day)
 
 def cash_stats():
     """From the app-entered payments table. Returns None fields when there is no data."""

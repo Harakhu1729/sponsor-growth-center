@@ -1,0 +1,345 @@
+# Pune Sponsor Growth Center: RISA Growth APM, Challenge B (Sponsorship Growth)
+
+**Author:** Harshvardhan Khumkar (IIT Kharagpur)
+**Tier-1 city:** Pune
+**Product link:** [LIVE LINK: pending owner deploy]
+**Deck:** `submission/RISA_Sponsorship_Pune_3slides.pdf` (3 slides)
+
+This README is generated from `work/strategist/numbers.json` (129 locked, tagged numbers) by `work/writer/build_readme.py`, so every figure below is copied from that file, not retyped. Derived arithmetic is shown with its formula and was run in Python.
+
+**Tag legend (used everywhere)**
+
+| Tag | Meaning |
+|---|---|
+| [S] | Sourced: fact from a published web source (URL in section 2), or from the sponsor dataset `inputs/sponsor_dataset.xlsx` (CampusFest 2025). **The dataset is fictional**; it is used for rates and patterns, not as real-world truth. |
+| [SRC] | Fact from our own questionnaire, `inputs/questionnaire_answers.csv`. **n=2 respondents, both from COEP Technological University, Pune.** Anecdotal: read as a range, never as a finding. |
+| [A] | Assumption, with the reason stated. |
+
+---
+
+## 1. Summary
+
+**City: Pune.** Mumbai leads Pune on brand-HQ and agency density [S: exchange4media, URL in section 2]; this README does not claim otherwise. Pune is chosen because (a) it has the most documented, recent college-fest sponsorship material in our search (at least six 2025-26 Pune fests with public sponsor material, plus a published tier ladder with prices), (b) student scale (SPPU 64,822 engineering admissions, AY 2026-27 [S]), and (c) a strong office-leasing and hiring market where startups sit (highest nine-month leasing total since 2018 [S]). Confidence: medium on the fest-market evidence, low on brand-HQ density, because no city's HQ count was found. The "Tier-1" label comes from the assignment [A: not independently verified]. Bengaluru and Delhi NCR had too little sponsor evidence to rank.
+
+**Targets (16-day sales window [A])**
+
+| | Committed value | Signed deals | Prospects needed | Tag |
+|---|---|---|---|---|
+| CampusFest 2025 actual | ₹22.4L | 24 | 180 | [S] |
+| **Base** (floor: repeat the 2025 committed total) | target ₹22.4L; funnel delivers ₹23.1L | 25 | 189 | floor [S]; funnel [S] rates |
+| **Stretch** (25% above floor, owner-set) | target ₹28.0L; funnel delivers ₹28.7L | 31 (+6 vs base) | 237 | [A] |
+
+The funnel overshoots each target slightly (section 4) because stage counts are rounded **up** (you cannot sign 0.2 of a deal): 25 deals x median ₹92,500 = ₹23.1L against the ₹22.4L floor. Both figures appear on slide 1: ₹22.4L / ₹28.0L are the *targets*; ₹23.1L / ₹28.7L are what the rounded-up funnel delivers.
+
+**Five ranked bets (slide 2):** (1) Hiring drives for SaaS, AI and fintech startups in flex and new offices (Kharadi, Baner, Hinjewadi, Wakad); (2) Consumer and F&B startups wanting student reach; (3) Warm introductions from past sponsors and alumni; (4) Web inbound packages; (5) REJECT: cold email and LinkedIn blasts.
+
+**Five signals (slide 3)** with green / amber / red thresholds, read weekly; amber or red opens a task with an owner and a date (section 6).
+
+**Product:** a Streamlit app with a funnel dashboard, a campaign/deal/task manager, and an AI analyst chatbot that answers only from the live database. Edits persist and change the dashboard and the chatbot's answers. Status at submission: built and tested locally; hosted link pending owner deploy (section 7).
+
+**Two things to know before reading further**
+1. The dataset has **no cash or payment fields** [S: `data/SCHEMA.md`]. "Committed" means a reported commitment, not cash received. Cash figures in this README come from the questionnaire [SRC, n=2] or are modelled [A].
+2. **Timing risk.** The 2025 median from first touch to signed is 16.1 days [S] against a 16-day window [A]: the median path is 0.1 days over the window, which leaves no slack for any prospect not touched in the first days. Section 10 explains what that forces.
+
+---
+
+## 2. Research and data sources
+
+### 2.1 Internal data
+| Source | What we used | Tag |
+|---|---|---|
+| `inputs/sponsor_dataset.xlsx` (CampusFest 2025, fictional). Cleaned by ANALYST: duplicate IDs removed (3 interactions, 1 qualification version, 2 opportunity versions), latest full-state version kept per brand/opportunity. Cleaned tables in `data/`; facts in `work/analyst/facts.md`, reproducible with `work/analyst/facts.py`. | Funnel counts, rates, deal sizes, cycle times, channel and category results | [S] |
+| `inputs/questionnaire_answers.csv` (transcribed verbatim from `inputs/questionnaire_ans/` by `work/strategist/transcribe_survey.py`). Questions in `submission/questionnaire_final.md`. | Reply rate, proposal-to-signed, typical deal, advance asked, days to cash, never-paid share | [SRC] n=2 |
+| `inputs/attendee_dataset.xlsx` | **Not used** (attendee funnel and spend; not sponsor-relevant) | none |
+
+### 2.2 City choice (Pune vs Mumbai, Bengaluru, Delhi NCR)
+Full table with URLs: `research/city.md`. Key evidence for the README:
+- **Mumbai leads on brand-HQ density**: https://www.exchange4media.com/advertising-news/is-the-mumbai-centric-agency-model-finally-breaking-158057.html and https://www.exchange4media.com/advertising-news/where-did-creativity-go-how-indian-advertising-became-a-two-city-industry-158106.html [S]. No city's brand-HQ count was found.
+- **Pune fest sponsor material 2025-26**: Ignisense '25, SIIB (title ₹4,00,000; co-sponsor ₹2,50,000; base ₹90,000) https://siib.ac.in/wp-content/uploads/2025/01/Official-Sponsorship-Proposal-Ignisense-2025.pdf [S, official, Feb 2025]; Persona '25, MIT ADT https://www.mitpersonafest.mituniversity.ac.in/wp-content/uploads/2025/02/PERSONA_2025_Sponsorship_deck-4.pdf ; MindSpark '26, COEP (Wipro PARI, Autodesk, Forbes Marshall) https://www.punekarnews.in/?p=246897 ; Transcend '25, SIBM (Acer title) https://sibm.edu/transcend25 ; Symbhav '25 https://www.punekarnews.in/?p=202156 [S]. Footfall figures are organiser-reported and unaudited.
+- **Case against Pune (stated, not hidden):** Pune fest prices look small next to, for example, Amity UNIFEST '25 (title ₹50 lakh; https://www.amity.edu/unifest/sponsorship.asp, Amity is not a Pune fest), and named Pune sponsors are mostly industrial or regional. A Pune base could still pitch Mumbai-HQ brands remotely [A, untested].
+
+### 2.3 Pune market claims used on slide 2 (SCOUT verification, `research/pune_targets.md`, 10 of 10 located)
+Wording follows SCOUT's corrections.
+
+| Claim (as worded here) | Source | Date | Conf. |
+|---|---|---|---|
+| Pune leased 8.8 mn sq ft in 9M 2026, the **highest nine-month total since 2018** (not described as a record) | Knight Frank via Punekar News: https://www.punekarnews.in/?p=247175 | 12 Oct 2026 | H |
+| GCCs took 35% of Pune office transactions (secondary report of Knight Frank data) | same article | 12 Oct 2026 | M |
+| Flex took 54.8% of Pune's Q1 2026 leasing volume (a share of Pune, not of India) | JLL India Q1 2026: https://www.jll.com/en-in/newsroom/india-s-office-market-defies-global-headwinds-with-record-breaking | ~Apr 2026 | H |
+| Redbrick Offices, 0.4 mn sq ft lease at AP4 Tech Park, reported at Wagholi (one version says Kharadi Annexe; company-supplied figures) | https://www.tribuneindia.com/news/business/redbrick-offices-signs-0-4-million-sq-ft-lease-at-ap4-tech-park-marks-one-of-punes-largest-office-deals/ | 9 Mar 2026 | M |
+| Accenture, 3.45 lakh sq ft, Phoenix Millennium Towers, **Wakad** | https://addressadvisors.com/news/accenture-pune-office-phoenix-millennium-towers ; https://trak.in/stories/accenture-spends-rs-355-cr-to-lease-3-45-lkh-sq-feet-office-space-in-pune/ | Jul 2026 | M |
+| Accenture, over 6 lakh sq ft, reported at **Baner**, same building name as the Wakad item. **These may be one deal reported twice; not resolved, so the two are not added together.** | https://www.peoplematters.in/news/business/accenture-signs-indian-rupee325-crore-pune-office-deal-to-set-up-global-capability-centre-49508 | 1 May 2026 | M |
+| IndiQube: 1,140-seat lease to a GCC client; **₹54 cr is IndiQube's expected five-year revenue, not a deal value** | https://www.outlookbusiness.com/corporate/indiqube-spaces-leases-1140-desks-in-pune-to-gcc-client-expects-54-cr-revenue-in-5-yrs | 19-20 Mar 2026 | M |
+| UrbanVault: 2,500 new seats (Baner Central ~1,300; Viman Nagar ~1,200). **Dated Nov 2025.** | https://www.dailyexcelsior.com/?p=2100155 ; https://www.constructionworld.in/policy-updates-and-economic-news/urbanvault-expands-pune-presence-with-2500-new-seats/81675 | 10 Nov 2025 | M |
+| Smartworks: 164,000 sq ft addition; **₹25 cr is capital expenditure** for fit-outs and technology (single outlet) | https://www.sahi.com/news/smartworks-secures-164-000-sq-ft-in-pune-with-25-crore-strategic-investment-3785504-PE1_ | 8 Jul 2026 | M |
+| SPPU: 64,822 engineering admissions, AY 2026-27 (one outlet; a second gives 53,973 at an earlier counselling stage; no official CET table found) | https://www.freepressjournal.in/pune/pune-leads-maharashtra-in-engineering-admissions-for-ay-2026-27-sppu-records-64822-admissions | 17 Sep 2026 | M |
+
+These are large occupiers and operators. **They are not a census of startups**; the startup count is not estimated here [A].
+
+### 2.4 Named Pune targets (`research/pune_targets.md`, Part 2)
+SCOUT found 12 named companies with a URL, mostly established firms, not startups. **Localities were confirmed for very few; this README does not claim a locality for any company marked NOT FOUND.** Companies with locality NOT FOUND: Orange Health Labs (hiring City Sales Head, Aug 2026; https://jobs.generalcatalyst.com/companies/orange-health-labs/jobs/89388478-city-sales-head), Litmos (new office, Aug 2026; https://www.litmos.com/blog/articles/litmos-strengthens-global-technology-strategy-with-new-office-in-pune/), OpenGov (new office, Sep 2024; https://theprint.in/ani-press-releases/opengov-strengthens-its-india-presence-with-a-new-modern-office-in-pune/2256009), Tredence (delivery hub, Jul 2025; https://cxotoday.com/media-coverage/tredence-fuels-global-ai-innovation-with-new-delivery-hub-in-pune/), Beghou Consulting (office, Nov 2026; https://www.uniindia.com/prnewswire/beghou-expands-pune-office-strengthening-data-analytics-and-ai-capabilities-302935318/241585), NudgeBee (seed round, date NOT FOUND; https://startuptalky.com/news/nudgebee-raises-3-million-seed-round-led-by-kalaari-capital-to-transform-enterprise-cloud-operations-with-ai-agents/). Locality confirmed: NoBroker Interiors, Kharadi showroom, Oct 2026 (a showroom and a weak fit; https://www.outlookbusiness.com/spotlight/news-wire/nobroker-interiors-opens-second-pune-experience-centre-in-kharadi-plans-2-more-in-2027); Urban Vault, Baner (an operator, not a startup; https://www.constructionworld.in/latest-construction-news/real-estate-news/urban-vault-enters-pune-with-35000-sq.-ft.-flex-space-in-baner/71253). Several sector-by-area cells (for example SaaS in Hinjewadi, fintech in Hinjewadi, F&B offices) returned NOT FOUND. Confidence on all rows is M or L (L for Unbox Robotics, AffEx, Finastra, NudgeBee, Little Italy).
+
+### 2.5 Sponsorship practice benchmarks (`research/benchmarks.md`, `research/plays.md`)
+Advance payment is the norm at Amity UNIFEST '25 (https://www.amity.edu/unifest/sponsorship.asp [S]); a separate in-kind lane exists at SABRANG '25 (https://sabrang.jklu.edu.in/why-sponsor-us). Cold-outreach reply rates in public sources were undated vendor blogs and failed our 2024-26 rule, so they are not used as numbers. No public source gave payment timing, advance share or never-paid share; those come only from the questionnaire [SRC, n=2].
+
+---
+
+## 3. Assumptions table (fact vs assumption)
+
+| # | Item | Value | Tag | Why / source |
+|---|---|---|---|---|
+| 1 | 2025 funnel | 180 prospects, 102 conversations, 46 proposals, 24 signed | [S] | Dataset, fictional |
+| 2 | Stage rates | prospect to conversation 56.7%; conversation to proposal 45.1%; proposal to signed 52.2%; prospect to signed 13.3% | [S] | Dataset. Stages mix populations (brands vs opportunities); see section 10 |
+| 3 | Median signed deal | ₹92,500 (mean ₹93,333; min ₹35,000; max ₹2,00,000) | [S] | Max is one personal-care brand (Beardo), an illustrative outlier |
+| 4 | Median days | touch to conversation 1 days; conversation to proposal 11.1 days; proposal to signed 5 days; first touch to signed 16.1 days | [S] | Dataset |
+| 5 | Floor target | ₹22,40,000 | [S] | 2025 committed total; a floor, not a cap |
+| 6 | Stretch target | ₹28,00,000 | [A] | Owner-set, 25% above floor |
+| 7 | Sales window | 16 days | [A] | Owner-set |
+| 8 | Funnel rates hold at 2025 levels | no uplift assumed in base or stretch | [A] | Keeps the base honest; the bets are what must move volume |
+| 9 | Channel results | email 0 of 21 signed; LinkedIn 0 of 12; introductions 17 of 18; web inbound 7 of 7 | [S] | Dataset. Small counts; opportunity-level |
+| 10 | F&B | median deal ₹97,500; 6 of 6 proposals signed; 75.7% of prospects reached a conversation | [S] | Dataset. 6 deals only |
+| 11 | Survey reply rate | 20% to 30% (median 25%) | [SRC] | n=2 |
+| 12 | Survey proposal to signed | 27.5% to 30% (median 28.75%) | [SRC] | Q12 / Q11, n=2 |
+| 13 | Survey typical deal | ₹50,000 to ₹85,000 (median ₹67,500); biggest ₹3,00,000 to ₹6,00,000 | [SRC] | n=2 |
+| 14 | Survey pitch to signed | 20 to 21 days | [SRC] | n=2 |
+| 15 | Survey advance asked at signing | 25% to 50% (median 37.5%) | [SRC] | n=2 |
+| 16 | Survey signed to cash | 30 to 40 days | [SRC] | n=2. **The dataset has no such field** |
+| 17 | Survey never paid | 5% to 10% | [SRC] | n=2 |
+| 18 | Survey share received before fest | 50% to 70% | [SRC] | n=2 |
+| 19 | Survey qualitative | most demanded asset: stalls; top rejection reason: budget; best closers: seniors; best lead sources: alumni, past sponsors | [SRC] | n=2, both respondents |
+| 20 | Advance is paid at signing | cash-in-window arithmetic in section 4.5 | [A] | Survey says what was *asked*, not what was *received* |
+| 21 | Survey-rate gap | 466 prospects, 34 deals (2.59x 2025 volume) | [A] | Survey deal size and proposal-to-signed with 2025 upstream rates |
+| 22 | Startup count in Pune | not estimated | [A] | Leasing is occupier demand, not a startup census |
+| 23 | Bet test sizes and day marks | see section 6 | [A] | Chosen to fit the window |
+| 24 | Signal thresholds | see section 6 | [A] | Anchored to [S] and [SRC] values shown beside each |
+| 25 | Pune is Tier-1 | per assignment | [A] | Not independently verified |
+
+---
+
+## 4. Detailed calculations (reproducible from `model.py`)
+
+Run `/opt/anaconda3/bin/python3 work/strategist/model.py` to regenerate `work/strategist/numbers.json` and `work/strategist/deck_diff.md` (26 deck-versus-model checks, 0 mismatches). The README itself is rebuilt by `work/writer/build_readme.py`, which also re-derives the counts below and aborts if they disagree with `numbers.json`.
+
+### 4.1 Method
+Back-solve from the target to prospects, rounding **up at every stage**:
+
+```
+signed       = ceil(target / median deal)
+proposals    = ceil(signed / proposal-to-signed rate)
+conversations= ceil(proposals / conversation-to-proposal rate)
+prospects    = ceil(conversations / prospect-to-conversation rate)
+```
+Rates are the unrounded 2025 ratios [S]: 102/180, 46/102, 24/46. Median deal is ₹92,500 [S].
+
+### 4.2 Base case: target ₹22,40,000 [S]
+| Step | Calculation | Exact | Rounded up |
+|---|---|---|---|
+| Signed | ₹22,40,000 / ₹92,500 | 24.22 | 25 |
+| Proposals | 25 / 52.2% | 47.92 | 48 |
+| Conversations | 48 / 45.1% | 106.43 | 107 |
+| Prospects | 107 / 56.7% | 188.82 | 189 |
+| Committed | 25 x ₹92,500 | | ₹23,12,500 (₹23.1L) |
+
+Tag: [S] rates and deal size, so the base case assumes **no improvement** over 2025 [A: that the same rates repeat].
+
+### 4.3 Stretch case: target ₹28,00,000 [A]
+| Step | Calculation | Exact | Rounded up |
+|---|---|---|---|
+| Signed | ₹28,00,000 / ₹92,500 | 30.27 | 31 |
+| Proposals | 31 / 52.2% | 59.42 | 60 |
+| Conversations | 60 / 45.1% | 133.04 | 134 |
+| Prospects | 134 / 56.7% | 236.47 | 237 |
+| Committed | 31 x ₹92,500 | | ₹28,67,500 (₹28.7L) |
+
+Stretch needs 6 more signed deals than base, at the same rates. The bets in section 5 are what is supposed to find the extra prospects; **their contribution is not quantified numerically** (see section 10).
+
+### 4.4 Survey-rate gap check [A]
+Using the survey's median typical deal (₹67,500 [SRC]) and median proposal-to-signed (28.75% [SRC]) with the 2025 upstream rates [S], the same ₹22.4L floor needs:
+
+| Step | Calculation | Exact | Rounded up |
+|---|---|---|---|
+| Signed | ₹22,40,000 / ₹67,500 | 33.19 | 34 |
+| Proposals | 34 / 28.75% | 118.26 | 119 |
+| Conversations | 119 / 45.1% | 263.87 | 264 |
+| Prospects | 264 / 56.7% | 465.88 | 466 |
+
+That is **466 prospects, about 2.59x the 2025 prospect volume of 180**. The gap is flagged, not hidden: if real Pune fest teams close smaller deals at lower rates than the (fictional) dataset shows, the same floor needs far more outreach. The survey is two respondents from one college, so this is a stress test, not a forecast.
+
+### 4.5 Cash inside the 16-day window [A]
+Cash in window = committed value x share paid in advance at signing. Survey advance asked: 25% / 37.5% / 50% (low / median / high) [SRC]. **Assumption: the advance is actually paid at signing.**
+
+| Case | Low advance | Median advance | High advance |
+|---|---|---|---|
+| Floor ₹22.4L | ₹5,60,000 | ₹8,40,000 | ₹11,20,000 |
+| Stretch ₹28.0L | ₹7,00,000 | ₹10,50,000 | ₹14,00,000 |
+
+Full cash inside the window needs a 100% advance. Balance is expected 30 to 40 days after signing [SRC], i.e. after the window. Eventual cash on the floor after non-payment of 5% to 10% [SRC]: ₹20,16,000 to ₹21,28,000 [A]. **These are modelled, not observed; the dataset holds no cash data.** The 16 days can lock deals and advances, not full collection.
+
+### 4.6 Timeline arithmetic [A, from [S] medians]
+Median conversation to proposal (11.1 days) plus proposal to signed (5 days) = 16.1 days, so a conversation opened on day 0 is the latest that signs inside the window at median pace. Proposals must be out by day 11. Bet 1's 8-day pitching period means the last pitches sign around day 24.1 at the 2025 median (derived: 8 + 16.1), past day 16.
+
+---
+
+## 5. Prioritization framework and why the 5 bets rank as they do
+
+**Framework (qualitative; no numeric scores were computed).** Each bet was judged on four questions, in this order:
+1. **Evidence:** is there a fact in the 2025 dataset [S] or the survey [SRC] showing this route converts?
+2. **Headroom:** can the route supply meaningful extra volume toward the stretch (6 more signed deals than base), or is it capped?
+3. **Cost and fit:** does it fit the 16-day window and a student team's time and budget?
+4. **Testability:** is there a small, early test with a stop rule?
+
+Ranking is by *expected contribution to the gap*, not by conversion rate alone. This is a judgement [A], stated so it can be challenged.
+
+| Rank | Bet | Evidence | Headroom, cost, test |
+|---|---|---|---|
+| 1 | Hiring drives for SaaS, AI and fintech startups in flex and new offices (Kharadi, Baner, Hinjewadi, Wakad) | Market evidence only [S]: Pune leasing and GCC/flex demand (section 2.3). **The 2025 dataset has no SaaS, AI or fintech category** (its categories are F&B, Mobility, Consumer products, Media, Education, Personal care), so the rank rests on assumption plus market data, not on a conversion fact | Highest headroom: a new, large pool of prospects the 2025 funnel did not tap. Low cost; 8 days to pitch inside the 16-day window. Test: 5 intro meetings -> 3 proposals by day 10; scale if proposal->signed >= 50% |
+| 2 | Consumer and F&B startups wanting student reach | F&B had the best conversation rate (75.7%) and signed 6 of 6 proposals [S]; stalls are the most demanded asset [SRC] | Proven category, but only 6 deals, so small sample. Medium; stall packages. Test: 3 F&B pitches; median deal >= Rs 90k (2025 F&B median Rs 97.5k [S]) |
+| 3 | Warm introductions from past sponsors and alumni | Introductions signed 17 of 18 [S]; alumni and past sponsors are the top lead source [SRC] | Strongest conversion evidence but **capped** by how many warm intros exist. Low; owner time. Test: 8 intros by day 6; reply rate >= 30% |
+| 4 | Web inbound packages | Web inbound signed 7 of 7 [S] | Only 7 opportunities in 2025, so low volume; cheap to run. Low; landing page. Test: 20 visits -> 3 enquiries |
+| 5 | REJECT: cold email and LinkedIn blasts | Email and LinkedIn: 0 of 33 opportunities signed [S]; survey reply rate 20% to 30% [SRC] | Rejected as a primary channel: Would absorb budget. Stop rule: Stop after 2 weeks (14 days) if no signed deal |
+
+**Why bets 3 and 4 rank below bet 1 despite stronger conversion evidence:** they are the best-proven routes but cannot by themselves deliver 237 prospects. Bet 1 is the least proven and has the most room, which is why it carries an explicit early test (day 10) and a scale/stop condition rather than a presumed result. Caveat: the 2025 email and LinkedIn result (0 of 33) is opportunity-level and may reflect the dataset's construction; it is evidence against blasts, not proof.
+
+---
+
+## 6. Experiments and thresholds
+
+### 6.1 Bet tests [A: sizes and days chosen to fit the window]
+| Bet | Test | Pass condition |
+|---|---|---|
+| 1 | 5 intro meetings leading to 3 proposals by day 10 | Scale if proposal to signed is at or above 50% |
+| 2 | 3 F&B pitches | Median deal at or above ₹90,000 [A]; 2025 F&B median is ₹97,500 [S] |
+| 3 | 8 warm intros by day 6 | Reply rate at or above 30% |
+| 4 | 20 visits to the package page | 3 enquiries |
+| 5 | Not a primary channel | Stop after 14 days if no signed deal |
+
+### 6.2 Five signals (read weekly; thresholds [A], anchors shown)
+Intervals are **half-open** so no value falls in two bands (for example 30% reply rate is green, 21 days is red, exactly 30 days to cash is green, exactly 40 is red). The deck text has overlapping edges; the app uses these definitions.
+
+| # | Signal | Metric | Green | Amber | Red | Anchor | Action when red |
+|---|---|---|---|---|---|---|---|
+| 1 | Reply rate | replies / brands pitched, by day 5 | >= 0.30 | 0.20 <= x < 0.30 | < 0.20 | SRC 20-30% | Drop the channel; move to introductions |
+| 2 | Proposal->signed | signed / proposals | >= 0.50 | 0.30 <= x < 0.50 | < 0.30 | S 52.2%; SRC 27.5-30% | Reprice packages; tighten pitch |
+| 3 | Cycle time | median days first pitch -> signed | <= 16 | 16 < x < 21 | >= 21 | S 16.1; SRC max 21 | Pull the sales window forward; escalate to seniors |
+| 4 | Advance at signing | advance / deal value | >= 0.50 | 0.25 <= x < 0.50 | < 0.25 | SRC 25-50% | No signing without advance; cash before banners |
+| 5 | Cash and non-payment | median days signed -> cash; % signed never paid | days <= 30 and never_paid <= 0.05 | otherwise (30 < days < 40 or 0.05 < never_paid <= 0.10) | days >= 40 or never_paid > 0.10 | SRC 30-40 days, 5-10% | Hold deliverables until advance lands |
+
+Anchor tags: "S" = dataset, "SRC" = questionnaire (n=2). Signal 1 is checked on day 5. **Rule:** green = scale or keep going; amber = change the pitch, price or channel this week; red = stop or reprice. Amber or red opens a task with an owner and a due date (in the app, one click on the dashboard).
+
+Signals 4 and 5 have **no 2025 data**. The app shows the survey range beside them and reads "no data yet" until cash is entered in the Payments tab.
+
+### 6.3 Timeline (day 0 to 16)
+- Days 0-2: load and first-touch all 189 base prospects, introductions and web inbound first.
+- Day 5: Signal 1 check by channel; drop red channels.
+- Day 6: Bet 3 test, 8 warm intros.
+- Day 7: weekly signal review 1. Day 8: Bet 1 pitching window closes.
+- Day 10: Bet 1 test. Day 11: latest proposal day at median pace.
+- Day 14: weekly signal review 2 and Bet 5 stop check. Day 16: close at 25 signed (base) or 31 (stretch); advances invoiced; balance due in 30 to 40 days [SRC].
+
+---
+
+## 7. Product
+
+**Live link: [LIVE LINK: pending owner deploy]**. The app runs locally today (section 8). Hosted deploy needs four owner actions (section 8.3). Free Streamlit hosting sleeps when idle; **the first visit can take 30 to 60 seconds to wake**, so open the link before presenting.
+
+### 7.1 Features (Streamlit app in `app/`)
+| Page | What it does |
+|---|---|
+| **Home (dashboard)** | Funnel (prospects, conversations, proposals, signed) with stage rates; median deal and median days; committed value against the floor and stretch targets with the gap in median-size deals; breakdown by channel and by sector with best/worst called out; campaigns table; the five signals with green/amber/red status and an "Open task" button on amber/red. Cash shows "no data yet" until payments are entered. |
+| **Campaigns and Tasks** | Create and edit campaigns; add, edit and delete tasks; edit an opportunity's stage and value; record advance/balance payments (received or never paid). All changes are written to the database and recomputed on the next view. |
+| **AI Analyst** | Chat with tool-grounded answers (below). Tasks proposed by the bot are created only after the user presses Confirm. |
+
+Measure, diagnose, decide: the dashboard shows the funnel (measure), splits it by channel and sector (diagnose), and applies the signal thresholds from `numbers.json` (decide). Targets and thresholds are read from `app/data/numbers.json`, an exact copy of `work/strategist/numbers.json`, rather than typed into the pages.
+
+### 7.2 How the chatbot is grounded
+- The dataset is not pasted into the prompt. It has four tools over the **live** database: `run_sql` (one read-only SELECT, max 200 rows; anything else is rejected), `get_dashboard_metrics` (the same figures the dashboard shows), `calculate` (safe arithmetic; no mental maths), and `propose_task` (proposes only; nothing is created until the user confirms).
+- The system prompt requires a tool call before quoting any number, a closing "Data used:" line listing the queries or metric names, and the exact refusal "The data can't answer this" with the missing field named. It states that the 2025 dataset has **no payment fields**, so the bot must not invent cash, collection rates, costs or sponsor tiers.
+- Because it queries the live database, an edit made in Campaigns and Tasks changes the next answer.
+- Targets and thresholds in its prompt come from `numbers.json`, tagged [S]/[SRC]/[A]. It says the data is fictional when relevant.
+- Provider: Anthropic `claude-sonnet-5-5` if `ANTHROPIC_API_KEY` is set, else Google Gemini `gemini-2.0-flash` (free key) if `GEMINI_API_KEY` is set. With neither, the page shows a "no key" message and the rest of the app works.
+- **Not yet verified:** live calls to either provider (no key was available at build time). The tool loop is tested with a fake provider (section 10).
+
+### 7.3 Suggested demo workflow (about 3 minutes)
+1. **Home:** read the funnel (180 to 24) and the committed value against the floor and stretch. Show the signal rows and their colours.
+2. **Campaigns and Tasks, Opportunities tab:** change a deal's stage or value (for example move one proposal to signed, or raise a confirmed value).
+3. **Home again:** committed value, win rate and signal colours have changed. Reload the page (ideally in a private window) to show the edit persisted.
+4. **AI Analyst:** ask "Are we on track for the floor and stretch targets?" and "How much cash have we collected?". Expect the first to cite the new number and a "Data used:" line, and the second to say the dataset has no payment data.
+5. Ask "What should we scale, change or stop?", press **Confirm and create** on a proposed task, and see it on the Tasks tab.
+6. Use the sidebar **Reset to original data** to restore the baseline.
+
+---
+
+## 8. Setup instructions
+
+Full detail: `app/SETUP.md`.
+
+### 8.1 Run locally (no accounts needed)
+```
+cd app
+python3 -m pip install -r requirements.txt     # Python 3.10 or newer
+streamlit run Home.py
+```
+First run creates `app/local.db` (SQLite) from `app/data/sponsor_seed.db`. The original `data/sponsor.db` is never modified. Reset with the sidebar button or `python seed.py --force`. Tests: `python tests/test_flow.py`.
+
+### 8.2 Environment variables (environment or Streamlit secrets; never commit)
+| Name | Purpose |
+|---|---|
+| `DATABASE_URL` | Supabase Postgres connection (use the pooler URI). Unset means local SQLite |
+| `ANTHROPIC_API_KEY` | Chatbot, model `claude-sonnet-5-5` (override with `ANTHROPIC_MODEL`) |
+| `GEMINI_API_KEY` | Free fallback, model `gemini-2.0-flash` (override with `GEMINI_MODEL`) |
+
+Anthropic wins if both keys are set. `.gitignore` excludes `local.db`, `.env` and `.streamlit/secrets.toml`. No key is stored in the repository.
+
+### 8.3 Deploy (owner steps)
+1. Supabase: create a free project, copy the Session pooler connection string as `DATABASE_URL`.
+2. GitHub: create a **private** repository and push the contents of `app/` as the repository root.
+3. share.streamlit.io: New app, pick the repository, main file `Home.py`, then add the secrets above.
+4. First load seeds Postgres (about 20 seconds). Edit a deal, reload in a private window, confirm it persisted. Do not use local SQLite on Streamlit Cloud: it loses edits on restart.
+
+### 8.4 Rebuild the numbers and this README
+```
+/opt/anaconda3/bin/python3 work/strategist/model.py      # numbers.json + deck_diff.md
+cp work/strategist/numbers.json app/data/numbers.json    # keep the app in sync
+/opt/anaconda3/bin/python3 work/writer/build_readme.py   # submission/README.md and app/README.md
+```
+
+---
+
+## 9. Tools and plans used
+
+| Tool | Use |
+|---|---|
+| **Claude Code, multi-agent squad** | Eight role agents (CHIEF, ANALYST, SCOUT, STRATEGIST, BUILDER, DESIGNER, QA, WRITER) run as separate Claude Code sessions with file handoff cards. CHIEF's plan names Opus for STRATEGIST and DESIGNER; this README was written by WRITER on Sonnet. Per-agent model assignments beyond those are not recorded in the repository. [OWNER TO CONFIRM: Claude plan tier (for example Pro) and any Haiku use] |
+| **Claude API (`claude-sonnet-5-5`)** | Runtime of the in-app analyst, once `ANTHROPIC_API_KEY` is supplied. Not yet exercised live |
+| **Google AI Studio (Gemini `gemini-2.0-flash`)** | Free fallback provider for the chatbot |
+| **Streamlit, SQLAlchemy, pandas, Plotly, requests, psycopg2-binary** | App framework, database access, tables, charts, plain-HTTPS LLM calls (no SDK), Postgres driver |
+| **SQLite (local) / Supabase Postgres (hosted)** | Persistence |
+| **Streamlit Community Cloud** | Planned hosting (not deployed at time of writing) |
+| **Web search and fetch (SCOUT)** | Research in `research/`, 2024-26 sources only, no paywalls, no scraping |
+| **Python (`work/analyst/facts.py`, `work/strategist/model.py`, `work/writer/build_readme.py`)** | All arithmetic; no hand calculations |
+
+**Reused:** the existing 3-slide deck v1 (`submission/RISA_Sponsorship_Pune_3slides.pdf`, built before the squad run; its authoring tool is not recorded) kept as the content base; SCOUT's 27 Nov benchmark file folded into `research/benchmarks.md`; the sponsor dataset as cleaned by ANALYST.
+**Modified:** deck numbers back-filled and made reproducible (`model.py`, 0 mismatches in 26 checks); SCOUT's wording fixes applied in this README; signal bands made half-open.
+**Verified:** ANALYST wrote hand-check recipes for five key dataset figures (`work/analyst/CHECK_ME.md`; whether the owner ran them is not recorded); deck against `numbers.json` (`work/strategist/deck_diff.md`); app tests (section 10); every web claim located by SCOUT with a URL (confidence M or L for several, section 2). Not verified: live LLM calls, the Postgres path, the hosted deploy, primary Knight Frank / JLL / Accenture filings.
+
+---
+
+## 10. Testing and known limitations
+
+### 10.1 Testing
+- `python app/tests/test_flow.py` prints ALL PASS. It covers: baseline funnel equals 180 / 102 / 46 / 24 and ₹22.4L, matching ANALYST; editing a deal changes the KPIs, the signals and the chatbot's SQL results; persistence; reset; the read-only SQL guard; `propose_task` writes nothing until confirmed; the tool loop with a fake provider. All three pages render without exceptions (Streamlit AppTest). BUILDER ran it; CHIEF re-ran it.
+- `work/strategist/deck_diff.md`: 26 of 26 deck numbers match `model.py`.
+- `app/data/numbers.json` is byte-identical to `work/strategist/numbers.json` (checked at build time).
+- QA: persistence, cross-document number consistency and a chatbot red-team are scheduled after this draft. The live chatbot red-team is **blocked until an LLM key is supplied**. [QA report not yet available when this README was drafted; update this line from `work/qa/report.md`.]
+
+### 10.2 Known limitations (read these)
+1. **Timing risk.** Median first touch to signed is 16.1 days [S], longer than the 16-day window [A]. At 2025 pace only conversations opened on day 0 sign by day 16, and proposals must be out by day 11. The base case therefore needs **front-loading** (touch all 189 prospects in the first days) or faster cycles than 2025; neither is evidenced. Bet 1's 8-day pitching period sits uneasily with this (last pitches sign near day 24.1 at median pace). The survey's 20 to 21 days pitch-to-signed range [SRC] is slower still.
+2. **The dataset is fictional** (CampusFest 2025). Rates, deal sizes and channel results show patterns, not real market truth. One outlier (Beardo, ₹2,00,000) is labelled illustrative in the dataset.
+3. **No cash data.** "Committed" is a reported commitment. Cash collected, collection rate, days to cash and never-paid share cannot be computed from the dataset. All cash figures here are survey ranges [SRC, n=2] or modelled [A], and the advance-paid-at-signing assumption is untested.
+4. **Survey is n=2, one college (COEP Pune).** Ranges only; no significance claimed. Respondent numbers differ from the dataset (for example typical deal ₹67,500 vs ₹92,500), which drives the 2.59x gap in section 4.4.
+5. **Leasing is not a startup census.** Pune office leasing shows occupier demand, not the number or budgets of startups. No startup count is claimed [A]. Most named companies are established firms; localities are NOT FOUND for most; Redbrick's location and the Accenture Wakad/Baner pair are unresolved; the SPPU admissions figure comes from one outlet with a conflicting earlier figure.
+6. **Bet 1's rank rests on assumption plus market data**, not on a 2025 conversion fact, and no bet's contribution to the funnel is quantified. The stretch case needs 6 more signed deals at unchanged rates; whether the bets deliver that is untested, which is exactly what the section 6 tests measure.
+7. **Funnel stages mix populations** (brands for prospects and conversations, opportunities for proposals and signed); 46 / 102 is therefore an approximate stage rate. Small cells (F&B 6 deals, web inbound 7 opportunities) carry wide uncertainty.
+8. **Tax is not modelled.** TDS on sponsorship is commonly treated as an advertising contract (s.194C) and in-kind benefit under s.194R, but the sources found conflict on thresholds and section numbers, and the new Income-tax Act may have renumbered them; GST on sponsorship received is also unverified (`research/benchmarks.md`, confidence L to M). **TDS needs a CA check before anyone relies on it.**
+9. **Product status.** Not deployed at the time of writing. Live LLM calls and the Postgres path are untested. The app has no user login: anyone with the link can edit data and use the chatbot (and spend the API key), so share the link narrowly. Free hosting sleeps when idle (30 to 60 second wake).
+10. **Mumbai leads on brand-HQ density**, and Pune's Tier-1 label is taken from the assignment, not verified. Pune fest sponsor prices found are modest, so large national-brand deals may be better pitched from or to Mumbai [A, untested].

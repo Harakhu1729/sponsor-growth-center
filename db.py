@@ -3,11 +3,13 @@ Never touches the original data/sponsor.db."""
 import os, re, sqlite3, datetime as dt
 from pathlib import Path
 import pandas as pd
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, text, inspect
+import config
 
 HERE = Path(__file__).parent
 SEED_DB = HERE / "data" / "sponsor_seed.db"
 LOCAL_DB = HERE / "local.db"
+# "sponsors" is a VIEW over sponsors_base + live opportunity_latest, so deal facts can never go stale (see seed()).
 SEED_TABLES = ["sponsors", "brands", "contacts", "campaigns", "interactions", "brand_qualification",
                "brand_qualification_latest", "opportunities", "opportunity_history", "opportunity_latest",
                "activations", "targets", "event"]
@@ -46,18 +48,64 @@ def backend():
 def now():
     return dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
+# Deal columns of the source `sponsors` table: they never updated after an edit, so they are NOT stored.
+# The `sponsors` view recomputes them from opportunity_latest (per-brand counts / sums).
+_DEAL_COLS = {"signed", "ever_proposal", "confirmed_value_inr", "proposed_value_inr", "opp_stage", "support_type",
+              "opportunity_id", "has_opportunity"}
+
+def _bet_campaigns(existing_cols):
+    """The five ranked bets (numbers.json `bets`, test targets from bet*.*) as active campaigns; notes = KPI test."""
+    rows = []
+    for b in config.val("bets", []) or []:
+        rows.append({"campaign_name": f"Bet {b['rank']}: {b['name']}", "channel": "bet", "objective": b.get("budget_timeline", ""),
+                     "audience": "", "owner_name": "", "planned_start_at": "", "planned_end_at": "", "created_at": now(),
+                     "sponsor_campaign_id": f"SC{6 + int(b['rank']):02d}", "owner_id": "", "status": "active",
+                     "notes": "KPI test: " + b.get("kpi_test", "")})
+    return pd.DataFrame(rows, columns=existing_cols) if rows else None
+
+def _drop_all(cx, engine):
+    insp = inspect(engine)
+    if "sponsors" in insp.get_view_names():
+        cx.execute(text('DROP VIEW IF EXISTS "sponsors"'))
+    for t in SEED_TABLES + ["sponsors_base", "tasks", "payments"]:
+        if t == "sponsors" and "sponsors" in insp.get_view_names():
+            continue
+        cx.execute(text(f'DROP TABLE IF EXISTS "{t}"'))
+
+def _build_sponsors(cx, df, engine):
+    """Store brand-level facts in sponsors_base and expose `sponsors` as a view with LIVE deal columns."""
+    insp = inspect(engine)
+    if "sponsors" in insp.get_view_names():
+        cx.execute(text('DROP VIEW IF EXISTS "sponsors"'))
+    elif "sponsors" in insp.get_table_names():
+        cx.execute(text('DROP TABLE "sponsors"'))   # legacy stale table from an older build
+    keep = [c for c in df.columns if c not in _DEAL_COLS]
+    df[keep].to_sql("sponsors_base", cx, index=False, if_exists="replace")
+    cols = ", ".join(f"b.{c}" for c in keep)
+    cx.execute(text(f"""CREATE VIEW sponsors AS SELECT {cols},
+        COALESCE(d.n_opps, 0) AS opportunities, COALESCE(d.ever_proposal, 0) AS ever_proposal, COALESCE(d.signed, 0) AS signed,
+        COALESCE(d.proposed_value_inr, 0) AS proposed_value_inr, COALESCE(d.confirmed_value_inr, 0) AS confirmed_value_inr
+        FROM sponsors_base b LEFT JOIN (SELECT brand_id, COUNT(*) AS n_opps, SUM(ever_proposal) AS ever_proposal, SUM(signed) AS signed,
+        SUM(proposed_value_inr) AS proposed_value_inr, SUM(confirmed_value_inr) AS confirmed_value_inr
+        FROM opportunity_latest GROUP BY brand_id) d ON d.brand_id = b.brand_id"""))
+
 def seed(engine, force=False):
     """Load original dataset + app tables. force=True drops and reloads everything (reset)."""
     src = sqlite3.connect(SEED_DB)
     with engine.begin() as cx:
         if force:
-            for t in SEED_TABLES + ["tasks", "payments"]:
-                cx.execute(text(f'DROP TABLE IF EXISTS "{t}"'))
-        for t in SEED_TABLES:
+            _drop_all(cx, engine)
+        for t in SEED_TABLES[1:] + SEED_TABLES[:1]:   # sponsors view last (needs opportunity_latest)
             df = pd.read_sql(f"select * from {t}", src)
             if t == "campaigns":
                 df["status"] = "active"
                 df["notes"] = ""
+                bets = _bet_campaigns(list(df.columns))
+                if bets is not None:
+                    df = pd.concat([df, bets], ignore_index=True)
+            if t == "sponsors":
+                _build_sponsors(cx, df, engine)
+                continue
             df.to_sql(t, cx, index=False, if_exists="replace")
         pd.DataFrame(columns=TASK_COLS).astype(str).to_sql("tasks", cx, index=False, if_exists="replace")
         pd.DataFrame({"payment_id": pd.Series(dtype=str), "opportunity_id": pd.Series(dtype=str), "kind": pd.Series(dtype=str),
@@ -66,9 +114,14 @@ def seed(engine, force=False):
     src.close()
 
 def ensure_seeded(engine):
-    from sqlalchemy import inspect
-    if "opportunity_latest" not in inspect(engine).get_table_names():
+    insp = inspect(engine)
+    if "opportunity_latest" not in insp.get_table_names():
         seed(engine)
+    elif "sponsors" not in insp.get_view_names():       # older local DB: migrate only the stale sponsors table, keep user edits
+        src = sqlite3.connect(SEED_DB)
+        with engine.begin() as cx:
+            _build_sponsors(cx, pd.read_sql("select * from sponsors", src), engine)
+        src.close()
 
 def reset_to_original():
     seed(get_engine(), force=True)
@@ -81,21 +134,50 @@ def run(sql, params=None):
     with get_engine().begin() as cx:
         cx.execute(text(sql), params or {})
 
-_BAD = re.compile(r"\b(insert|update|delete|drop|alter|create|attach|pragma|replace|truncate|grant|copy|vacuum)\b", re.I)
+# Statement keywords that must not appear OUTSIDE string literals/comments. The real guard is the read-only
+# connection (sqlite mode=ro / postgres READ ONLY transaction); this list is a second line of defence only.
+_BAD = re.compile(r"\b(insert|update|delete|drop|alter|create|attach|detach|pragma|truncate|grant|revoke|vacuum|reindex)\b", re.I)
+# Postgres only: functions/schemas a read-only session could still abuse (file access, other schemas, sleeping).
+_PG_BAD = re.compile(r"\b(pg_\w+|lo_\w+|dblink\w*|set_config|current_setting|query_to_xml\w*)\s*\(|\b(auth|storage|vault|extensions|realtime|pg_catalog|information_schema)\s*\.", re.I)
+STATEMENT_TIMEOUT_MS = 5000
+_ro_engines = {}
+
+def _strip_literals(s):
+    """Remove comments, 'string literals' and "quoted identifiers" so keyword checks only see real SQL."""
+    s = re.sub(r"/\*.*?\*/", " ", s, flags=re.S)
+    s = re.sub(r"--[^\n]*", " ", s)
+    s = re.sub(r"'(?:[^']|'')*'", "''", s)
+    return re.sub(r'"(?:[^"]|"")*"', '""', s)
+
+def _readonly_engine():
+    """SQLite: a separate engine opened with mode=ro, so a failed chatbot query can never leave the app connection read-only."""
+    path = str(os.environ.get("LOCAL_DB", LOCAL_DB))
+    if path not in _ro_engines:
+        from sqlalchemy.pool import NullPool
+        _ro_engines[path] = create_engine(f"sqlite:///file:{path}?mode=ro&uri=true", poolclass=NullPool)
+    return _ro_engines[path]
 
 def safe_select(sql, limit=200):
-    """Read-only SQL for the chatbot: single SELECT/WITH only, row-capped, read-only transaction."""
+    """Read-only SQL for the chatbot: one SELECT/WITH only, row-capped, executed on a read-only connection."""
     s = sql.strip().rstrip(";").strip()
-    if ";" in s or not re.match(r"^(select|with)\b", s, re.I) or _BAD.search(s):
+    bare = _strip_literals(s)
+    if ";" in bare or not re.match(r"^\s*(select|with)\b", bare, re.I) or _BAD.search(bare):
         raise ValueError("Only a single read-only SELECT statement is allowed.")
-    with get_engine().connect() as cx:
-        if cx.dialect.name == "postgresql":
-            cx.execute(text("SET TRANSACTION READ ONLY"))
-        else:
-            cx.execute(text("PRAGMA query_only = ON"))
+    eng = get_engine()
+    if eng.dialect.name == "postgresql":
+        if _PG_BAD.search(bare):
+            raise ValueError("That function or schema is not available to the analyst; query the app tables only.")
+        with eng.connect() as cx:
+            try:
+                cx.execute(text("SET TRANSACTION READ ONLY"))
+                cx.execute(text(f"SET LOCAL statement_timeout = {int(STATEMENT_TIMEOUT_MS)}"))
+                cx.execute(text("SET LOCAL search_path = public"))
+                df = pd.read_sql(text(s), cx)
+            finally:
+                cx.rollback()
+        return df.head(limit)
+    with _readonly_engine().connect() as cx:
         df = pd.read_sql(text(s), cx)
-        if cx.dialect.name == "sqlite":
-            cx.execute(text("PRAGMA query_only = OFF"))
     return df.head(limit)
 
 # ---------- writes used by the UI ----------
@@ -139,20 +221,34 @@ PROPOSAL_STAGES = {"proposal_sent", "negotiating", "partner_confirmed"}
 STAGES = ["prospecting", "contacted", "proposal_sent", "negotiating", "partner_confirmed", "lost", "withdrawn"]
 
 def update_opportunity(opp_id, stage=None, proposed=None, confirmed=None):
-    """Edit the deal table; derived flags (ever_proposal, signed) stay consistent so dashboard/chatbot update."""
+    """Edit the deal table; derived flags (ever_proposal, signed) stay consistent so dashboard/chatbot update.
+    Entering partner_confirmed stamps first_partner_confirmed_at (now) so signals 3 and 5 count app-signed deals;
+    leaving it clears the stamp. Raises ValueError for negative values or a signed deal worth Rs 0."""
     cur = q("select * from opportunity_latest where opportunity_id=:o", {"o": opp_id}).iloc[0]
     stage = stage or cur["stage"]
     proposed = float(cur["proposed_value_inr"] or 0) if proposed is None else float(proposed)
     confirmed = float(cur["confirmed_value_inr"] or 0) if confirmed is None else float(confirmed)
+    if proposed < 0 or confirmed < 0:
+        raise ValueError("Values cannot be negative.")
     signed = int(stage == "partner_confirmed")
     if not signed:
         confirmed = 0.0
     elif confirmed <= 0:
         confirmed = proposed
+    if signed and confirmed <= 0:
+        raise ValueError("A signed (partner_confirmed) deal needs a confirmed or proposed value above Rs 0.")
     ever = int(bool(cur["ever_proposal"]) or stage in PROPOSAL_STAGES)
+    was_signed = int(cur["signed"] or 0)
+    ts = now()
+    if signed and not was_signed:
+        fpc = ts
+    elif not signed:
+        fpc = None
+    else:
+        fpc = None if pd.isna(cur["first_partner_confirmed_at"]) else cur["first_partner_confirmed_at"]
     run("update opportunity_latest set stage=:s, proposed_value_inr=:p, confirmed_value_inr=:c, signed=:g, ever_proposal=:e, "
-        "ever_signed=:g2, stage_effective_at=:t where opportunity_id=:o",
-        dict(s=stage, p=proposed, c=confirmed, g=signed, e=ever, g2=max(signed, int(cur["ever_signed"] or 0)), t=now(), o=opp_id))
+        "ever_signed=:g2, stage_effective_at=:t, first_partner_confirmed_at=:f where opportunity_id=:o",
+        dict(s=stage, p=proposed, c=confirmed, g=signed, e=ever, g2=max(signed, int(cur["ever_signed"] or 0)), t=ts, f=fpc, o=opp_id))
 
 def add_payment(opportunity_id, kind, amount_inr, received_at, status="received"):
     """App-entered cash records (the 2025 dataset has none). kind: advance|balance. status: received|never_paid."""

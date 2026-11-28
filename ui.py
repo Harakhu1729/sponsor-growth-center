@@ -4,10 +4,17 @@ import db, llm
 def sidebar():
     with st.sidebar:
         st.caption(f"DB: {db.backend()} | LLM: {llm.provider() or 'none'}")
-        st.caption("Data is FICTIONAL (CampusFest 2025). Tags: [S] source data, [SRC] external source, [A] assumption.")
+        st.caption("Data is FICTIONAL (CampusFest 2025). Tags: [S] sponsor dataset, [SRC] founder survey (n=2, COEP Pune), [A] assumption.")
         with st.expander("Reset to original data"):
             st.warning("Deletes all edits, tasks and new campaigns.")
+            need = db._secret("APP_PASSWORD")
+            pw_ok = True
+            if need:
+                pw_ok = st.text_input("Admin password", type="password", key="reset_pw") == str(need)
             if st.button("Confirm reset", key="reset_btn"):
+                if not pw_ok:
+                    st.error("Wrong or missing admin password.")
+                    return
                 db.reset_to_original()
                 st.session_state.clear()
                 st.rerun()

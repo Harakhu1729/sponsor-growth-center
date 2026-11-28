@@ -76,18 +76,24 @@ with t_task:
             db.delete_task(dele); st.rerun()
 
 with t_opp:
-    st.caption("Changing a stage or value updates the funnel, committed Rs and signals immediately. Moving to partner_confirmed counts as signed.")
+    st.caption("Changing a stage or value updates the funnel, committed Rs and signals immediately. Moving to partner_confirmed counts as signed and stamps the signing date as today (used by signals 3 and 5; days are measured from the brand's first touch in the 2025 dataset).")
     opps = db.q("select opportunity_id, opportunity_name, brand_name, industry, channel, stage, proposed_value_inr, confirmed_value_inr, signed from opportunity_latest order by opportunity_id")
     st.dataframe(opps, hide_index=True, width="stretch")
     oid = st.selectbox("Opportunity", opps.opportunity_id, format_func=lambda x: f"{x} {opps.set_index('opportunity_id').loc[x,'opportunity_name']}")
     cur = opps.set_index("opportunity_id").loc[oid]
     with st.form("edit_opp"):
         stage = st.selectbox("Stage", db.STAGES, index=db.STAGES.index(cur.stage))
-        prop = st.number_input("Proposed value (Rs)", value=float(cur.proposed_value_inr or 0), step=5000.0)
-        conf = st.number_input("Confirmed value (Rs, only when partner_confirmed; 0 = use proposed)", value=float(cur.confirmed_value_inr or 0), step=5000.0)
+        prop = st.number_input("Proposed value (Rs)", min_value=0.0, value=float(cur.proposed_value_inr or 0), step=5000.0)
+        conf = st.number_input("Confirmed value (Rs, only when partner_confirmed; 0 = use proposed)", min_value=0.0, value=float(cur.confirmed_value_inr or 0), step=5000.0)
         if st.form_submit_button("Save opportunity"):
-            db.update_opportunity(oid, stage, prop, conf)
-            st.success("Saved. Dashboard and chatbot now use the new values."); st.rerun()
+            if stage == "partner_confirmed" and (conf or prop) <= 0:
+                st.error("A signed (partner_confirmed) deal needs a confirmed or proposed value above Rs 0.")
+            else:
+                try:
+                    db.update_opportunity(oid, stage, prop, conf)
+                    st.success("Saved. Dashboard and chatbot now use the new values."); st.rerun()
+                except ValueError as e:
+                    st.error(str(e))
 
 with t_pay:
     st.caption("The 2025 dataset has no cash data. Record payments here; signals 4 and 5 and the dashboard cash line update immediately.")

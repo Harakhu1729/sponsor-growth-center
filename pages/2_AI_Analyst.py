@@ -25,6 +25,10 @@ for m in ss.chat:
             with st.expander(f"Tool: {t['tool']}"):
                 st.json({"args": t["args"], "result": t["result"]}, expanded=False)
 prompt = st.chat_input("Ask about the funnel, campaigns, deals...") or clicked
+CAP = int(db._secret("CHAT_TURN_CAP") or 40)
+if prompt and sum(1 for m in ss.chat if m["role"] == "user") >= CAP:
+    st.warning(f"Chat limit reached for this session ({CAP} questions). Reload the page to start a new session.")
+    prompt = None
 if prompt:
     ss.chat.append({"role": "user", "content": prompt})
     with st.spinner("Querying the data..."):

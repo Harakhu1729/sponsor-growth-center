@@ -59,4 +59,40 @@ def fake(url, **kw):
     return R({"content": [{"type": "text", "text": "180 brands"}]})
 tr = []
 check(llm._anthropic([{"role": "user", "content": "how many brands"}], [], tr, "k", post=fake) == "180 brands" and tr[0]["result"]["rows"][0]["n"] == 180, "tool loop with fake provider")
+# --- QA fixes
+db.reset_to_original()
+try: db.safe_select("select * from no_such_table")
+except Exception: pass
+tid = db.add_task("after failed select"); check(bool(tid), "B1 write works after a failed chatbot SELECT")
+check(len(db.safe_select("select 1 from brands where brand_name like '%update%' or brand_name like '%Copy%'")) >= 0
+      and len(db.safe_select("select replace(brand_name,'a','b') r from brands")) > 0, "B7 harmless SQL (LIKE '%update%', replace()) is allowed")
+for bad in ["select 1; delete from tasks", "delete from tasks", "with x as (select 1) update tasks set title='z'"]:
+    check("error" in llm.run_tool("run_sql", {"query": bad}, []), f"B7 still blocked: {bad}")
+db.delete_task(tid)
+for expr in ["9**9**9", "10**10**6", "9**9**9**9", "1e308*10"]:
+    r = llm.run_tool("calculate", {"expression": expr}, []); check("error" in r, f"B5 calc rejects {expr}")
+check(llm.run_tool("calculate", {"expression": "2**10"}, [])["result"] == 1024, "B5 normal calc ok")
+o = db.q("select * from opportunity_latest where stage='negotiating' limit 1").iloc[0]
+db.update_opportunity(o.opportunity_id, "partner_confirmed", 150000, 0)
+check(db.q("select first_partner_confirmed_at f from opportunity_latest where opportunity_id=:o", {"o": o.opportunity_id}).f[0] is not None, "B6 signing stamps first_partner_confirmed_at")
+check(int(db.q("select sum(signed) s from sponsors").s[0]) == 25 and int(db.q("select sum(ever_proposal) s from sponsors").s[0]) == 46, "B2 sponsors view is live (25 signed, 46 proposals)")
+db.update_opportunity(o.opportunity_id, "negotiating", 150000, 0)
+check(db.q("select first_partner_confirmed_at f from opportunity_latest where opportunity_id=:o", {"o": o.opportunity_id}).f[0] is None, "B6 leaving partner_confirmed clears the stamp")
+for args in [("partner_confirmed", -5000, 0), ("partner_confirmed", 0, 0)]:
+    try: db.update_opportunity(o.opportunity_id, *args); ok = False
+    except ValueError: ok = True
+    check(ok, f"B9 rejected {args}")
+check(len(db.q("select * from campaigns where sponsor_campaign_id in ('SC07','SC08','SC09','SC10','SC11')")) == 5, "B12 five bets seeded as campaigns")
+import requests
+def boom(url, **kw): raise requests.ConnectTimeout("t")
+os.environ["ANTHROPIC_API_KEY"] = "x"
+_orig = requests.post; requests.post = boom; llm.requests.post = boom
+try:
+    ans = llm.ask([{"role": "user", "content": "hi"}])[0]
+finally:
+    requests.post = _orig; os.environ.pop("ANTHROPIC_API_KEY")
+check("could not reach" in ans, "B3 network error returns a plain message")
+check(0 < (metrics.reply_rate_by_channel()["brands_pitched"]) <= 148 and metrics.reply_rate_by_channel()["brands_pitched"] == 141, "B10 overall reply uses 141 unique brands")
+sp = llm.system_prompt()
+check(all(w in sp for w in ("untrusted", "not in the data", "Brand owner", "Ignore")), "B4 prompt has injection/not-found/owner rules")
 print("ALL PASS")

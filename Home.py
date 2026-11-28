@@ -14,6 +14,7 @@ cash = metrics.cash_stats()
 floor = dict(value=config.val("target.floor_inr"), tag=config.tag("target.floor_inr"))
 stretch = dict(value=config.val("target.stretch_inr"), tag=config.tag("target.stretch_inr"))
 
+st.page_link("pages/3_Bets_and_Timeline.py", label="Five ranked bets, test targets, day 0-16 timeline and survey-rate gap")
 st.subheader("Measure: funnel")
 labels = ["Prospects", "Conversations", "Proposals", "Signed"]
 vals = [f["prospects"], f["conversations"], f["proposals"], f["signed"]]
@@ -48,7 +49,8 @@ bar.update_layout(height=220, margin=dict(l=0, r=0, t=10, b=0))
 st.plotly_chart(bar, width="stretch")
 gap = floor["value"] - committed
 need = -(-gap // d["median_deal_inr"]) if gap > 0 and d["median_deal_inr"] else 0
-st.caption(f"Floor {floor['tag']} | Stretch {stretch['tag']} | numbers source: {config.load()['source']}"
+st.caption(f"Stretch target Rs {stretch['value']/100000:.2f}L {stretch['tag']} is the goal; the stretch funnel at 2025 rates delivers {ui.inr(config.val('stretch.committed_inr'))} {config.tag('stretch.committed_inr')} (rounded-up deal counts). "
+           f"Floor {floor['tag']} | Stretch {stretch['tag']} | numbers source: {config.load()['source']}"
            + (f" | gap to floor {ui.inr(gap)} = {int(need)} more median-size deals" if gap > 0 else " | floor reached"))
 bs, ss_ = config.val("base.signed"), config.val("stretch.signed")
 st.caption(f"Signed deals: actual {f['signed']} vs base plan {bs} {config.tag('base.signed')} vs stretch plan {ss_} {config.tag('stretch.signed')}")
@@ -87,9 +89,13 @@ for s in metrics.signals():
     if s["status"] in ("amber", "red"):
         if c.button("Open task", key=f"sig_{s['key']}"):
             act = s["action_red"] if s["status"] == "red" else "Review and tune"
-            tid = db.add_task(f"{act}: {s['label']} is {s['status']} ({shown})", signal_key=s["key"], status="todo",
-                              notes=f"Auto-created from dashboard signal {s['key']}. {rule}.")
-            c.success(f"Task {tid} created")
+            dup = db.q("select task_id from tasks where signal_key=:k and status in ('todo','doing') order by task_id", {"k": s["key"]})
+            if len(dup):
+                c.info(f"Already open: task {dup.task_id[0]}")
+            else:
+                tid = db.add_task(f"{act}: {s['label']} is {s['status']} ({shown})", signal_key=s["key"], status="todo",
+                                  notes=f"Auto-created from dashboard signal {s['key']}. {rule}.")
+                c.success(f"Task {tid} created")
     if s.get("detail"):
         with b.expander("by channel"):
             st.dataframe(pd.DataFrame(s["detail"]).T, width="stretch")
