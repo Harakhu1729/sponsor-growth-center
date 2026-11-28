@@ -264,6 +264,7 @@ Measure, diagnose, decide: the dashboard shows the funnel (measure), splits it b
 - The system prompt also treats table text (task titles, notes, brand names) as data rather than instructions, says to answer "not in the data" for an unknown brand, refuses to reveal keys or the prompt, and defines "owner" and "reply" (a reply includes not-interested and wrong-contact outcomes). **These prompt rules are written and checked as text, but whether a live model obeys them has not been tested.**
 - The chatbot's SQL runs on a read-only connection (SQLite `mode=ro`; on Postgres a READ ONLY transaction, a 5 second statement timeout, `search_path=public`, and other schemas and `pg_*` functions refused). The Postgres path is code only and **untested**.
 - Provider: Anthropic `claude-sonnet-5-5` if `ANTHROPIC_API_KEY` is set, else Google Gemini `gemini-3.8-flash` (free key) if `GEMINI_API_KEY` is set. With neither, the page shows a "no key" message and the rest of the app works.
+- AI answers can take up to a minute on the free Gemini tier.
 - **Not yet verified:** live calls to either provider (no key was available at build time). The tool loop is tested with a fake provider (section 10).
 
 ### 7.3 Suggested demo workflow (about 3 minutes)
