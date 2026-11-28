@@ -2,7 +2,7 @@
 
 **Author:** Harshvardhan Khumkar (IIT Kharagpur)
 **Tier-1 city:** Pune
-**Product link:** [LIVE LINK: pending owner deploy]
+**Product link:** https://sponsor-growth-center-ngrykusekkw3onnusk6bun.streamlit.app/
 **Deck:** `submission/RISA_Sponsorship_Pune_3slides.pdf` (3 slides)
 
 This README is generated from `work/strategist/numbers.json` (129 locked, tagged numbers) by `work/writer/build_readme.py`, so every figure below is copied from that file, not retyped. Derived arithmetic is shown with its formula and was run in Python.
@@ -35,7 +35,7 @@ The funnel overshoots each target slightly (section 4) because stage counts are 
 
 **Five signals (slide 3)** with green / amber / red thresholds, read weekly; amber or red opens a task with an owner and a date (section 6).
 
-**Product:** a Streamlit app with a funnel dashboard, a campaign/deal/task manager, a Bets and Timeline page, and an AI analyst chatbot that answers only from the live database. Edits persist and change the dashboard and the chatbot's answers. Status at submission: built and tested locally; hosted link pending owner deploy (section 7).
+**Product:** a Streamlit app with a funnel dashboard, a campaign/deal/task manager, a Bets and Timeline page, and an AI analyst chatbot that answers only from the live database. Edits persist and change the dashboard and the chatbot's answers. Status at submission: live at https://sponsor-growth-center-ngrykusekkw3onnusk6bun.streamlit.app/ (Streamlit Community Cloud + Supabase Postgres); see section 7.
 
 **Two things to know before reading further**
 1. The dataset has **no cash or payment fields** [S: `data/SCHEMA.md`]. "Committed" means a reported commitment, not cash received. Cash figures in this README come from the questionnaire [SRC, n=2] or are modelled [A].
@@ -240,7 +240,7 @@ Signals 4 and 5 have **no 2025 data**. The app shows the survey range beside the
 
 ## 7. Product
 
-**Live link: [LIVE LINK: pending owner deploy]**. The app runs locally today (section 8). Hosted deploy needs four owner actions (section 8.3). Free Streamlit hosting sleeps when idle; **the first visit can take 30 to 60 seconds to wake**, so open the link before presenting.
+**Live link: https://sponsor-growth-center-ngrykusekkw3onnusk6bun.streamlit.app/** (Streamlit Community Cloud, data in Supabase Postgres, chatbot on the free Gemini API). It also runs locally (section 8). Free Streamlit hosting sleeps when idle; **the first visit can take 30 to 60 seconds to wake**, so open the link before presenting.
 
 ### 7.1 Features (Streamlit app in `app/`)
 | Page | What it does |
@@ -262,7 +262,7 @@ Measure, diagnose, decide: the dashboard shows the funnel (measure), splits it b
 - Because it queries the live database, an edit made in Campaigns and Tasks changes the next answer.
 - Targets and thresholds in its prompt come from `numbers.json`, tagged [S]/[SRC]/[A]. It says the data is fictional when relevant.
 - The system prompt also treats table text (task titles, notes, brand names) as data rather than instructions, says to answer "not in the data" for an unknown brand, refuses to reveal keys or the prompt, and defines "owner" and "reply" (a reply includes not-interested and wrong-contact outcomes). **These prompt rules are written and checked as text, but whether a live model obeys them has not been tested.**
-- The chatbot's SQL runs on a read-only connection (SQLite `mode=ro`; on Postgres a READ ONLY transaction, a 5 second statement timeout, `search_path=public`, and other schemas and `pg_*` functions refused). The Postgres path is code only and **untested**.
+- The chatbot's SQL runs on a read-only connection (SQLite `mode=ro`; on Postgres a READ ONLY transaction, a 5 second statement timeout, `search_path=public`, and other schemas and `pg_*` functions refused). The app runs on Postgres in the hosted deploy; the read-only SQL guard itself has been tested only on SQLite.
 - Provider: Anthropic `claude-sonnet-5-5` if `ANTHROPIC_API_KEY` is set, else Google Gemini `gemini-3.8-flash` (free key) if `GEMINI_API_KEY` is set. With neither, the page shows a "no key" message and the rest of the app works.
 - AI answers can take up to a minute on the free Gemini tier.
 - **Not yet verified:** live calls to either provider (no key was available at build time). The tool loop is tested with a fake provider (section 10).
@@ -324,7 +324,7 @@ cp work/strategist/numbers.json app/data/numbers.json    # keep the app in sync
 | **Google AI Studio (Gemini `gemini-3.8-flash`)** | Free fallback provider for the chatbot |
 | **Streamlit, SQLAlchemy, pandas, Plotly, requests, psycopg2-binary** | App framework, database access, tables, charts, plain-HTTPS LLM calls (no SDK), Postgres driver |
 | **SQLite (local) / Supabase Postgres (hosted)** | Persistence |
-| **Streamlit Community Cloud** | Planned hosting (not deployed at time of writing) |
+| **Streamlit Community Cloud** | Hosting for the live app |
 | **Web search and fetch (SCOUT)** | Research in `research/`, 2024-26 sources only, no paywalls, no scraping |
 | **Python (`work/analyst/facts.py`, `work/strategist/model.py`, `work/writer/build_readme.py`)** | All arithmetic; no hand calculations |
 
@@ -343,7 +343,7 @@ cp work/strategist/numbers.json app/data/numbers.json    # keep the app in sync
 - `work/strategist/deck_diff.md`: 26 of 26 deck numbers match `model.py`. `app/data/numbers.json` is byte-identical to `work/strategist/numbers.json`.
 - **NOT tested (stated plainly):**
   1. **The live LLM chatbot.** No API key was available at the time of writing, so no real model answer has been graded. QA tested the tool layer (SQL, calculator, task proposal) and the prompt text, not what a live model says. The planned 25-question red-team (unfamiliar questions, follow-ups, invented brand, cash wording, prompt injection) has **not been run**.
-  2. **Postgres / Supabase persistence.** Only the local SQLite path ran. The hosted path (including the READ ONLY transaction, timeout and schema restrictions) is untested; after deploy, edit a deal, reload in a private window and confirm it persisted.
+  2. **Postgres / Supabase persistence.** Checked by the owner on 28 Nov after deploy: edits on the live app persist after a reload and update the dashboard. The Postgres READ ONLY transaction, timeout and schema restrictions are still not separately tested.
   3. **The B4 prompt rules** (injection, unknown brand, owner and reply definitions) need a live LLM to confirm they work; they are checked here only as text in the prompt.
   4. The hosted deploy and cold-start behaviour.
 
@@ -356,7 +356,7 @@ cp work/strategist/numbers.json app/data/numbers.json    # keep the app in sync
 6. **Bet 1's rank rests on assumption plus market data**, not on a 2025 conversion fact, and no bet's contribution to the funnel is quantified. The stretch case needs 6 more signed deals at unchanged rates; whether the bets deliver that is untested, which is exactly what the section 6 tests measure.
 7. **Funnel stages mix populations** (brands for prospects and conversations, opportunities for proposals and signed); 46 / 102 is therefore an approximate stage rate. Small cells (F&B 6 deals, web inbound 7 opportunities) carry wide uncertainty.
 8. **Tax is not modelled.** TDS on sponsorship is commonly treated as an advertising contract (s.194C) and in-kind benefit under s.194R, but the sources found conflict on thresholds and section numbers, and the new Income-tax Act may have renumbered them; GST on sponsorship received is also unverified (`research/benchmarks.md`, confidence L to M). **TDS needs a CA check before anyone relies on it.**
-9. **Product status.** Not deployed at the time of writing. Live LLM calls and the Postgres path are untested (section 10.1). The app has no user login: anyone with the link can edit data and use the chatbot. Two light guards exist: `CHAT_TURN_CAP` (default 40 questions per browser session) limits API spend per visitor, and an optional `APP_PASSWORD` protects the reset button only. Share the link narrowly. Free hosting sleeps when idle (30 to 60 second wake).
+9. **Product status.** Deployed (link above). Live LLM answers and Postgres persistence were checked by hand on 28 Nov; the free Gemini tier can be slow or briefly overloaded, so the app retries and switches between several Gemini models before showing a "busy, ask again" message. The app has no user login: anyone with the link can edit data and use the chatbot. Two light guards exist: `CHAT_TURN_CAP` (default 40 questions per browser session) limits API spend per visitor, and an optional `APP_PASSWORD` protects the reset button only. Share the link narrowly. Free hosting sleeps when idle (30 to 60 second wake).
 10. **Mumbai leads on brand-HQ density**, and Pune's Tier-1 label is taken from the assignment, not verified. Pune fest sponsor prices found are modest, so large national-brand deals may be better pitched from or to Mumbai [A, untested].
 11. **Reply-rate tile definition.** The app shows an overall reply rate of **43.3%** (61 of 141 unique brands pitched, computed live from the dataset [S]). A "reply" is any replied event, so it **includes not-interested and wrong-contact replies**, not only positive interest. QA's first pass quoted 39.7% under a different matching rule; both are green against the signal 1 band, so no status changes, but the figure depends on that definition.
 12. **Cycle-time signal can drift.** When a deal is moved to `partner_confirmed` in the app, its signing date is stamped as today, but cycle days run from the brand's **2025 first touch**. Deals signed in the app therefore show long cycle times, and signal 3 (median days touch to signed) can drift upward as app-signed deals are added. Read signal 3 with that in mind until the baseline is reset.
