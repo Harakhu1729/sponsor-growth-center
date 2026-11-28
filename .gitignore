@@ -4,3 +4,5 @@
 local.db
 __pycache__/
 *.pyc
+GEMINI_Secret API = sb_secret_G6r9JALhizuMHvjdAMYOwQ_fWUrlTIn
+GEMINI_Publishable API = sb_publishable_iy71RbTWP3zR5eOoGpQGxQ_EXGod9sH
