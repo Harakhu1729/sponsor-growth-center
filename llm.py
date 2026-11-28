@@ -6,6 +6,9 @@ import db, metrics, config
 
 ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+# Fallback chain when a model is overloaded (429/5xx) or gone (404). All listed for the free AI Studio key on 28 Nov 2026.
+GEMINI_FALLBACKS = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite", "gemini-3.5-flash-lite"]
+RETRYABLE = (404, 429, 500, 502, 503, 504)
 
 TOOLS = [
     dict(name="run_sql", description="Run ONE read-only SELECT on the live database (max 200 rows). Use for any figure not in get_dashboard_metrics. Join on IDs, not names.",
@@ -143,6 +146,30 @@ def _anthropic(messages, proposals, trace, key, post=None):
         msgs.append(dict(role="user", content=res))
     return "Stopped after too many tool steps."
 
+BUSY = ("The AI model is busy right now (all fallback models are overloaded). Your data is unaffected; "
+        "please ask again in a few seconds. The dashboard and task manager keep working.")
+
+def _gemini_post(post, key, body):
+    """Try GEMINI_MODEL, then each fallback; one short retry per model on overload. Returns (response, model_used)."""
+    import time
+    models = list(dict.fromkeys([GEMINI_MODEL] + GEMINI_FALLBACKS))
+    r = used = None
+    for m in models:
+        for attempt in range(2):
+            try:
+                r, used = post(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent", timeout=25,
+                               headers={"x-goog-api-key": key}, json=body), m
+            except requests.RequestException:   # hung/unreachable model -> next model
+                class _T: status_code = 504; text = "timeout"
+                r, used = _T(), m
+                break
+            if r.status_code == 200 or r.status_code not in RETRYABLE or r.status_code == 404 or attempt:
+                break
+            time.sleep(1.0)
+        if r.status_code not in RETRYABLE:
+            break
+    return r, used
+
 @_guard
 def _gemini(messages, proposals, trace, key, post=None):
     post = post or requests.post   # resolved at call time so tests can patch it
@@ -150,11 +177,12 @@ def _gemini(messages, proposals, trace, key, post=None):
                  **({"parameters": {**t["parameters"], "type": "OBJECT", "properties": {k: {**v, "type": v["type"].upper()} for k, v in t["parameters"]["properties"].items()}}} if t["parameters"]["properties"] else {})) for t in TOOLS]
     contents = [dict(role="user" if m["role"] == "user" else "model", parts=[dict(text=m["content"])]) for m in messages]
     for _ in range(8):
-        r = post(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent", timeout=90,
-                 headers={"x-goog-api-key": key}, json=dict(systemInstruction=dict(parts=[dict(text=system_prompt())]),
+        r, used = _gemini_post(post, key, dict(systemInstruction=dict(parts=[dict(text=system_prompt())]),
                  tools=[dict(functionDeclarations=decl)], contents=contents))
         if r.status_code != 200:
-            return _http_fail(r, GEMINI_MODEL, "GEMINI_MODEL")
+            if r.status_code in RETRYABLE and r.status_code != 404:
+                return BUSY
+            return _http_fail(r, used, "GEMINI_MODEL")
         parts = (r.json().get("candidates") or [{}])[0].get("content", {}).get("parts", [])
         calls = [p["functionCall"] for p in parts if "functionCall" in p]
         contents.append(dict(role="model", parts=parts))
@@ -174,6 +202,10 @@ def ask(messages):
     prov, trace, proposals = provider(), [], []
     if prov == "anthropic":
         ans = _anthropic(messages, proposals, trace, _secret("ANTHROPIC_API_KEY"))
+        failed = ans.startswith(("LLM error", "The AI analyst could not", "The language model"))
+        if failed and _secret("GEMINI_API_KEY"):   # Claude down/out of credit -> Gemini chain
+            trace, proposals = [], []
+            ans = _gemini(messages, proposals, trace, _secret("GEMINI_API_KEY"))
     elif prov == "gemini":
         ans = _gemini(messages, proposals, trace, _secret("GEMINI_API_KEY"))
     else:
