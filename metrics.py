@@ -123,8 +123,10 @@ def snapshot():
     return dict(funnel=funnel_by(None), by_channel=funnel_by("channel").to_dict("records"),
                 by_industry=funnel_by("industry").to_dict("records"), deals=deal_stats(),
                 signals=[{k: v for k, v in s.items() if k in ("key", "label", "value", "status", "green", "red", "tag", "detail", "extra", "definition")} for s in signals()],
-                targets=dict(floor_inr=config.val("target.floor_inr"), stretch_inr=config.val("target.stretch_inr"),
+                targets=dict(floor_inr=config.val("target.floor_inr"), base_target_inr=config.val("base.committed_inr"),
+                             stretch_target_inr=config.val("stretch.committed_inr"),
                              base_signed=config.val("base.signed"), stretch_signed=config.val("stretch.signed")),
+                bets=config.val("bets", []),
                 cash=cash_stats(), reply_rate_by_channel=reply_rate_by_channel(),
                 cash_note="2025 dataset has no payment fields; confirmed_value_inr is a reported commitment. Cash comes only from the app-entered payments table.",
                 numbers_source=config.load()["source"])

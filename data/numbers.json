@@ -712,64 +712,100 @@
   "value": [
    {
     "rank": 1,
-    "name": "Hiring drives for SaaS, AI and fintech startups in flex and new offices (Kharadi, Baner, Hinjewadi, Wakad)",
-    "budget_timeline": "Low cost; 8 days to pitch inside the 16-day window",
-    "kpi_test": "5 intro meetings -> 3 proposals by day 10; scale if proposal->signed >= 50%"
+    "name": "Warm intros: past sponsors and alumni",
+    "budget_timeline": "Low: owner time; asks from day 0",
+    "owner": "seniors",
+    "kpi_test": "8 intros by day 6; reply rate >= 30%",
+    "keep": "reply >= 30%",
+    "kill": "<8 intros by day 6 or reply <20%: shift hours to F&B and web",
+    "verdict": "DOUBLE DOWN",
+    "ice": 100,
+    "ice_parts": "5x5x4",
+    "base_deals": 14,
+    "stretch_deals": 15,
+    "base_inr": 1295000.0,
+    "stretch_inr": 1387500.0
    },
    {
     "rank": 2,
-    "name": "Consumer and F&B startups wanting student reach",
-    "budget_timeline": "Medium; stall packages",
-    "kpi_test": "3 F&B pitches; median deal >= Rs 90k (2025 F&B median Rs 97.5k [S])"
+    "name": "F&B and consumer brands: student sampling and stalls",
+    "budget_timeline": "Medium: stall packages; pitch from day 0",
+    "owner": "category lead",
+    "kpi_test": "3 F&B pitches; median deal >= Rs 90k (2025 F&B median Rs 97.5k [S])",
+    "keep": "median deal >= Rs 90k",
+    "kill": "median deal <Rs 90k after 3 pitches: reprice stall packs",
+    "verdict": "PILOT",
+    "ice": 48,
+    "ice_parts": "4x4x3",
+    "base_deals": 4,
+    "stretch_deals": 6,
+    "base_inr": 370000.0,
+    "stretch_inr": 555000.0
    },
    {
     "rank": 3,
-    "name": "Warm introductions from past sponsors and alumni",
-    "budget_timeline": "Low; owner time",
-    "kpi_test": "8 intros by day 6; reply rate >= 30%"
+    "name": "Startup hiring drives (Kharadi, Baner, Hinjewadi, Wakad)",
+    "budget_timeline": "Low cost; 8 pitch days",
+    "owner": "startup lead",
+    "kpi_test": "5 intro meetings -> 3 proposals by day 10; scale if proposal->signed >= 50%",
+    "keep": "close >= 50%",
+    "kill": "<3 proposals from 5 meetings by day 10: stop pitching",
+    "verdict": "PILOT",
+    "ice": 40,
+    "ice_parts": "5x2x4",
+    "base_deals": 2,
+    "stretch_deals": 4,
+    "base_inr": 185000.0,
+    "stretch_inr": 370000.0
    },
    {
     "rank": 4,
-    "name": "Web inbound packages",
-    "budget_timeline": "Low; landing page",
-    "kpi_test": "20 visits -> 3 enquiries"
+    "name": "Web inbound packages: self-serve tiers on a landing page",
+    "budget_timeline": "Low: landing page; live by day 2",
+    "owner": "web volunteer",
+    "kpi_test": "20 visits -> 3 enquiries; no paid spend before",
+    "keep": "3+ enquiries",
+    "kill": "<3 enquiries from 20 visits: keep page, add no spend",
+    "verdict": "CAP",
+    "ice": 40,
+    "ice_parts": "2x4x5",
+    "base_deals": 5,
+    "stretch_deals": 6,
+    "base_inr": 462500.0,
+    "stretch_inr": 555000.0
    },
    {
     "rank": 5,
     "name": "REJECT: cold email and LinkedIn blasts",
-    "budget_timeline": "Would absorb budget",
-    "kpi_test": "Stop after 2 weeks (14 days) if no signed deal"
+    "budget_timeline": "Would absorb budget and team hours; stop check day 14",
+    "owner": "no owner",
+    "kpi_test": "Stop after 14 days if no signed deal",
+    "keep": "none",
+    "kill": "no signed deal after 14 days",
+    "verdict": "REJECT",
+    "ice": 4,
+    "ice_parts": "1x1x4",
+    "base_deals": 0,
+    "stretch_deals": 0,
+    "base_inr": 0.0,
+    "stretch_inr": 0.0
    }
   ],
   "unit": "list",
   "tag": "A",
-  "source": "deck slide 2 / master prompt",
-  "note": "evidence per bet tagged on slide 2"
+  "source": "final deck slide 2",
+  "note": "ICE = impact x confidence x ease, 1-5 each [A]; contribution = deals x median deal; each deal counted once"
  },
- "bet1.test_intro_meetings": {
-  "value": 5,
-  "unit": "count",
-  "tag": "A",
-  "source": "deck slide 2",
-  "note": ""
- },
- "bet1.test_proposals": {
-  "value": 3,
+ "bet1.test_intros": {
+  "value": 8,
   "unit": "count",
   "tag": "A",
   "source": "deck slide 2",
   "note": ""
  },
  "bet1.test_day": {
-  "value": 10,
+  "value": 6,
   "unit": "day",
-  "tag": "A",
-  "source": "deck slide 2",
-  "note": ""
- },
- "bet1.pitch_days": {
-  "value": 8,
-  "unit": "days",
   "tag": "A",
   "source": "deck slide 2",
   "note": ""
@@ -788,16 +824,30 @@
   "source": "deck slide 2",
   "note": ""
  },
- "bet3.test_intros": {
-  "value": 8,
+ "bet3.test_intro_meetings": {
+  "value": 5,
+  "unit": "count",
+  "tag": "A",
+  "source": "deck slide 2",
+  "note": ""
+ },
+ "bet3.test_proposals": {
+  "value": 3,
   "unit": "count",
   "tag": "A",
   "source": "deck slide 2",
   "note": ""
  },
  "bet3.test_day": {
-  "value": 6,
+  "value": 10,
   "unit": "day",
+  "tag": "A",
+  "source": "deck slide 2",
+  "note": ""
+ },
+ "bet3.pitch_days": {
+  "value": 8,
+  "unit": "days",
   "tag": "A",
   "source": "deck slide 2",
   "note": ""
@@ -998,7 +1048,7 @@
    },
    {
     "day": 6,
-    "milestone": "Bet 3 test: 8 warm intros received"
+    "milestone": "Bet 1 test: 8 warm intros received"
    },
    {
     "day": 7,
@@ -1006,11 +1056,11 @@
    },
    {
     "day": 8,
-    "milestone": "Bet 1: pitching window closes"
+    "milestone": "Bet 3: pitching window closes"
    },
    {
     "day": 10,
-    "milestone": "Bet 1 test: 3 proposals from 5 intro meetings"
+    "milestone": "Bet 3 test: 3 proposals from 5 intro meetings"
    },
    {
     "day": 11,

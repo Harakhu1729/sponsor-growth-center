@@ -1,3 +1,4 @@
+from decimal import Decimal, ROUND_HALF_UP
 import streamlit as st
 import pandas as pd
 import db, metrics, config, ui
@@ -6,7 +7,7 @@ st.set_page_config(page_title="Bets and timeline", layout="wide")
 ui.sidebar()
 st.title("Bets, test targets and timeline")
 st.caption("Everything on this page is read from numbers.json (single source of truth); tags show source [S], survey [SRC] or assumption [A]. "
-           "Each bet is also seeded as an active campaign (SC07-SC11) with its KPI test in the notes: edit status and owners on Campaigns & Tasks.")
+           "Each bet is also seeded as a campaign (SC07-SC11; the rejected one is closed) with its KPI test and kill rule in the notes: edit status and owners on Campaigns & Tasks.")
 raw = config.load()["raw"]
 T, tg = config.val, config.tag
 
@@ -28,16 +29,26 @@ if None not in g.values():
     d.metric("Volume vs 2025", f"{g['volume_multiple_vs_2025']:.2f}x")
     st.caption(f"Flag, not hidden {tg('survey_gap.prospects')}: using the survey's median deal (Rs {T('survey.deal_typical_inr.median'):,.0f} {tg('survey.deal_typical_inr.median')}) "
                f"and proposal-to-signed ({T('survey.proposal_to_signed.median')*100:.1f}% {tg('survey.proposal_to_signed.median')}, n={T('survey.n')} respondents, anecdotal) "
-               f"with 2025 upstream rates, the same Rs target needs {g['volume_multiple_vs_2025']:.2f}x the 2025 volume ({g['conversations']:,.0f} conversations, {g['proposals']:,.0f} proposals).")
+               f"with 2025 upstream rates, the Rs {T('target.floor_inr')/100000:.1f}L floor needs {g['volume_multiple_vs_2025']:.2f}x the 2025 volume ({g['conversations']:,.0f} conversations, {g['proposals']:,.0f} proposals).")
 else:
     st.info("survey_gap.* keys missing from numbers.json.")
 
 # ---- bets
-st.subheader("Five ranked bets and their tests")
+st.subheader("Ranked bets: four live, one rejected")
 bets = T("bets", []) or []
 camps = db.q("select sponsor_campaign_id, status, owner_name from campaigns").set_index("sponsor_campaign_id")
+def lakh(v):
+    return f"Rs {Decimal(str(v / 100000)).quantize(Decimal('0.01'), ROUND_HALF_UP)}L"
 if not bets:
     st.info("bets missing from numbers.json.")
+else:
+    st.dataframe(pd.DataFrame([{"Rank": b["rank"], "Bet": b["name"], "ICE": b["ice"], "I x C x E": b["ice_parts"],
+                                "Deals base > stretch": f"{b['base_deals']} > {b['stretch_deals']}",
+                                "Committed base > stretch": f"{lakh(b['base_inr'])} > {lakh(b['stretch_inr'])}", "Verdict": b["verdict"]} for b in bets]),
+                 hide_index=True, width="stretch")
+    st.caption(f"Total: {sum(b['base_deals'] for b in bets)} > {sum(b['stretch_deals'] for b in bets)} deals, "
+               f"Rs {T('base.committed_inr')/100000:.1f}L > Rs {T('stretch.committed_inr')/100000:.1f}L. "
+               f"ICE = impact x confidence x ease, 1-5 each; contribution = deals x median deal, each deal counted once {tg('bets')}.")
 LABELS = {"min median deal inr": "min median deal", "stop after days": "stop after (days)"}
 def _lab(k):
     k = k.replace("_", " ")
@@ -45,11 +56,12 @@ def _lab(k):
 for b in bets:
     rank = int(b["rank"]); cid = f"SC{6 + rank:02d}"
     with st.container(border=True):
-        h, s = st.columns([5, 1])
-        h.markdown(f"**#{rank}. {b['name']}**")
+        h, s = st.columns([4, 1])
+        h.markdown(f"**#{rank}. {b['name']}**  \n{b['verdict']} | ICE {b['ice']}")
         status = camps.status.get(cid, "not seeded")
         s.markdown(f"campaign {cid}: **{status}**")
-        st.markdown(f"Budget / timeline: {b['budget_timeline']}  \nKPI test {tg('bets')}: **{b['kpi_test']}**")
+        st.markdown(f"Budget / timeline: {b['budget_timeline']}  \nOwner: {b['owner']}  \nKPI test {tg('bets')}: **{b['kpi_test']}**  \n"
+                    f"Keep: {b['keep']}  \nKill: {b['kill']}")
         tgt = {k[len(f"bet{rank}."):]: fmt(k, v) + " " + tg(k) for k, v in raw.items() if k.startswith(f"bet{rank}.")}
         if tgt:
             st.caption("Test targets: " + "; ".join(f"{_lab(k)} = {v}" for k, v in tgt.items()))

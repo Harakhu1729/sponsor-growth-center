@@ -126,13 +126,13 @@ _DEAL_COLS = {"signed", "ever_proposal", "confirmed_value_inr", "proposed_value_
               "opportunity_id", "has_opportunity"}
 
 def _bet_campaigns(existing_cols):
-    """The five ranked bets (numbers.json `bets`, test targets from bet*.*) as active campaigns; notes = KPI test."""
+    """The ranked bets (numbers.json `bets`) as campaigns SC07-SC11; the rejected one is closed. Notes = KPI test and kill rule."""
     rows = []
     for b in config.val("bets", []) or []:
         rows.append({"campaign_name": f"Bet {b['rank']}: {b['name']}", "channel": "bet", "objective": b.get("budget_timeline", ""),
-                     "audience": "", "owner_name": "", "planned_start_at": "", "planned_end_at": "", "created_at": now(),
-                     "sponsor_campaign_id": f"SC{6 + int(b['rank']):02d}", "owner_id": "", "status": "active",
-                     "notes": "KPI test: " + b.get("kpi_test", "")})
+                     "audience": "", "owner_name": b.get("owner", ""), "planned_start_at": "", "planned_end_at": "", "created_at": now(),
+                     "sponsor_campaign_id": f"SC{6 + int(b['rank']):02d}", "owner_id": "", "status": "closed" if b.get("verdict") == "REJECT" else "active",
+                     "notes": f"KPI test: {b.get('kpi_test', '')} | Kill: {b.get('kill', '')}"})
     return pd.DataFrame(rows, columns=existing_cols) if rows else None
 
 def _drop_all(cx, engine):

@@ -14,7 +14,7 @@ cash = metrics.cash_stats()
 floor = dict(value=config.val("target.floor_inr"), tag=config.tag("target.floor_inr"))
 stretch = dict(value=config.val("target.stretch_inr"), tag=config.tag("target.stretch_inr"))
 
-st.page_link("pages/3_Bets_and_Timeline.py", label="Five ranked bets, test targets, day 0-16 timeline and survey-rate gap")
+st.page_link("pages/3_Bets_and_Timeline.py", label="Ranked bets (4 live, 1 rejected), test targets, day 0-16 timeline and survey-rate gap")
 st.subheader("Measure: funnel")
 labels = ["Prospects", "Conversations", "Proposals", "Signed"]
 vals = [f["prospects"], f["conversations"], f["proposals"], f["signed"]]
@@ -39,19 +39,26 @@ with c2:
 
 st.subheader("Target vs actual: committed Rs")
 committed = f["committed_inr"]
-m1, m2, m3, m4 = st.columns(4)
+base_t, str_t = config.val("base.committed_inr"), config.val("stretch.committed_inr")
+lakh = lambda v: f"Rs {v/100000:.1f}L"
+def vs(t, name):
+    return f"{(committed - t)/100000:+.1f}L vs {name}"
+m1, m4 = st.columns(2)
 m1.metric("Committed (signed)", ui.inr(committed))
-m2.metric("Floor target", ui.inr(floor["value"]), f"{committed - floor['value']:+,.0f} vs floor")
-m3.metric("Stretch target", ui.inr(stretch["value"]), f"{committed - stretch['value']:+,.0f} vs stretch")
 m4.metric("Open pipeline (proposed)", ui.inr(d["open_pipeline_proposed_inr"]), f"{d['open_pipeline_n']} deals")
-bar = go.Figure(go.Bar(x=["Committed", "Floor", "Stretch"], y=[committed, floor["value"], stretch["value"]], marker_color=["#0f766e", "#64748b", "#94a3b8"]))
+t1, t2, t3 = st.columns(3)
+t1.metric("Floor target", ui.inr(floor["value"]), vs(floor["value"], "floor"))
+t2.metric("Base target", lakh(base_t), vs(base_t, "base"))
+t3.metric("Stretch target", lakh(str_t), vs(str_t, "stretch"))
+bar = go.Figure(go.Bar(x=["Committed", "Floor", "Base target", "Stretch target"], y=[committed, floor["value"], base_t, str_t],
+                       marker_color=["#0f766e", "#475569", "#64748b", "#94a3b8"]))
 bar.update_layout(height=220, margin=dict(l=0, r=0, t=10, b=0))
 st.plotly_chart(bar, width="stretch")
-gap = floor["value"] - committed
+gap = base_t - committed
 need = -(-gap // d["median_deal_inr"]) if gap > 0 and d["median_deal_inr"] else 0
-st.caption(f"Stretch target Rs {stretch['value']/100000:.2f}L {stretch['tag']} is the goal; the stretch funnel at 2025 rates delivers {ui.inr(config.val('stretch.committed_inr'))} {config.tag('stretch.committed_inr')} (rounded-up deal counts). "
-           f"Floor {floor['tag']} | Stretch {stretch['tag']} | numbers source: {config.load()['source']}"
-           + (f" | gap to floor {ui.inr(gap)} = {int(need)} more median-size deals" if gap > 0 else " | floor reached"))
+st.caption(f"Base target = {config.val('base.signed')} signed x median deal; stretch = {config.val('stretch.signed')} signed, both at 2025 rates {config.tag('base.committed_inr')}. "
+           f"2025 floor {floor['tag']} | numbers source: {config.load()['source']}"
+           + (f" | gap to base {ui.inr(gap)} = {int(need)} more median-size deals" if gap > 0 else " | base target reached"))
 bs, ss_ = config.val("base.signed"), config.val("stretch.signed")
 st.caption(f"Signed deals: actual {f['signed']} vs base plan {bs} {config.tag('base.signed')} vs stretch plan {ss_} {config.tag('stretch.signed')}")
 

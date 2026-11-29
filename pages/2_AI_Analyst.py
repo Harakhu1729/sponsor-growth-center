@@ -11,7 +11,7 @@ if not llm.provider():
 ss = st.session_state
 ss.setdefault("chat", [])
 ss.setdefault("pending", [])
-examples = ["Which channel converts best and which is worst?", "Are we on track for the floor and stretch targets?", "Compare Food and beverage vs Mobility.",
+examples = ["Which channel converts best and which is worst?", "Are we on track for the base and stretch targets?", "Compare Food and beverage vs Mobility.",
             "How much cash have we collected?", "What should we scale, change or stop?"]
 cols = st.columns(len(examples))
 clicked = None
